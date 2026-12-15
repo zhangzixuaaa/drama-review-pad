@@ -335,6 +335,59 @@ svg { display: block; flex-shrink: 0; }
 }
 .pane + .pane { border-left: 1px solid var(--line); }
 .pane-inner { max-width: 720px; margin: 0 auto; }
+.pane-assets {
+  flex: 0 0 304px; min-width: 268px; max-width: 332px;
+  background: var(--chrome); padding: 12px 12px 28px;
+}
+.pane-assets .pane-inner { max-width: none; }
+.ep-assets-box {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
+  padding: 10px 12px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+}
+.ep-assets-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 8px;
+}
+.ep-assets-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.ea-mini {
+  flex: 0 0 116px; border-radius: 9px; overflow: hidden; border: 1.5px solid var(--line);
+  background: var(--surface-2); cursor: pointer; display: flex; flex-direction: column;
+}
+.ea-mini.st-ok { border-color: var(--done); }
+.ea-mini.st-rw { border-color: var(--danger); }
+.ea-mini img { width: 116px; height: 65px; object-fit: cover; display: block; background: #1d2028; }
+.ea-mini-lbl {
+  font-size: 11px; font-weight: 600; color: var(--ink); padding: 4px 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.clip-thumbs-row {
+  display: flex; gap: 7px; overflow-x: auto; padding: 8px 12px 6px;
+  border-bottom: 1px solid var(--line); background: var(--surface-2);
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.clip-thumbs-row .ea-mini { flex: 0 0 98px; }
+.clip-thumbs-row .ea-mini img { width: 98px; height: 55px; }
+.ea-col-grp {
+  font-size: 11px; font-weight: 700; color: var(--ink-3); letter-spacing: .4px;
+  margin: 10px 2px 6px; display: flex; justify-content: space-between;
+}
+.ea-col-grp:first-child { margin-top: 2px; }
+.ea-col-card {
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 11px;
+  overflow: hidden; margin-bottom: 9px; box-shadow: var(--shadow-sm);
+}
+.ea-col-card.st-ok { border-color: var(--done); }
+.ea-col-card.st-rw { border-color: var(--danger); }
+.ea-col-img { position: relative; aspect-ratio: 16/9; background: #1c1e24; cursor: zoom-in; overflow: hidden; }
+.ea-col-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ea-col-body { padding: 8px 10px 9px; display: flex; flex-direction: column; gap: 4px; }
+.ea-col-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+.ea-col-desc { font-size: 11.5px; color: var(--ink-2); line-height: 1.48; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ea-col-acts { display: flex; gap: 5px; margin-top: 4px; }
+.ea-col-acts .gabtn { height: 27px; font-size: 11.5px; }
 
 /* Loading indicator */
 .loading-box {
@@ -715,9 +768,9 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     </button>
 
     <div class="mode-seg" id="modeSeg">
-      <button type="button" data-mode="sb" class="active">分镜</button>
+      <button type="button" data-mode="both" class="active">三合一</button>
+      <button type="button" data-mode="sb">分镜</button>
       <button type="button" data-mode="sc">剧本</button>
-      <button type="button" data-mode="both">对照</button>
       <button type="button" data-mode="gal">图库</button>
     </div>
 
@@ -761,6 +814,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       <div id="panes" class="panes">
         <section id="paneLeft" class="pane"><div id="paneLeftInner" class="pane-inner"></div></section>
         <section id="paneRight" class="pane hidden"><div id="paneRightInner" class="pane-inner"></div></section>
+        <aside id="paneAssets" class="pane pane-assets hidden"><div id="paneAssetsInner" class="pane-inner"></div></aside>
       </div>
 
       <footer class="bottombar">
@@ -988,7 +1042,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     assignRange: parseBatchRange(urlBatRaw), // [start, end] or null
     assignBook: /^B[1-8]$/.test(urlBook) ? urlBook : '',
     ep: 1,
-    mode: (urlMode === 'gal' || urlMode === 'gallery') ? 'gal' : 'sb', // 'sb' | 'sc' | 'both' | 'gal'
+    mode: (urlMode === 'gal' || urlMode === 'gallery') ? 'gal' : (['sb','sc','both'].includes(urlMode) ? urlMode : 'both'), // 'both'(三合一) | 'sb' | 'sc' | 'gal'
     galCat: ['chars', 'scenes', 'props'].includes(urlCat) ? urlCat : 'chars',
     galFilter: 'all', // 'all' | 'todo' | 'ok' | 'rw'
     galSearch: urlQ || '',
@@ -1366,6 +1420,8 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const bbar = document.querySelector('.bottombar');
     if (state.mode === 'gal') {
       if (bbar) bbar.classList.add('hidden');
+      $('paneRight').classList.add('hidden');
+      $('paneAssets').classList.add('hidden');
       $('topBookLabel').textContent = `${book.platformLabel ? book.platformLabel + '·' : ''}书${book.num} · 图库`;
       await loadAndRenderGallery(book);
       return;
@@ -1546,10 +1602,11 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     state.lbIdx = idx;
     state.lbMeta = meta;
     const it = list[idx];
-    const k = galKey(meta.bookId, meta.cat, it.tag);
-    const ns = getAssetNotes(meta.bookId, meta.cat, it.tag);
+    const cat = it._cat || meta.cat;
+    const k = galKey(meta.bookId, cat, it.tag);
+    const ns = getAssetNotes(meta.bookId, cat, it.tag);
     const isOk = !ns.length && !!state.galOkMap[k];
-    $('lbTitle').textContent = `书${meta.bookId.slice(1)}《${meta.bookShort}》 · ${CAT_LABELS[meta.cat]} @${it.tag}`;
+    $('lbTitle').textContent = `书${meta.bookId.slice(1)}《${meta.bookShort}》 · ${CAT_LABELS[cat]} @${it.tag}`;
     $('lbCounter').textContent = `${idx + 1} / ${list.length}`;
     $('lbImg').src = it.img;
     $('lbInfo').innerHTML = `<strong>外观/空间：</strong>${esc(it.desc || '见图')}`
@@ -1732,6 +1789,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
           <span>展开 ▾</span>
         </button>
         <div id="hdr-${clipObj.vn}" class="clip-hdr-detail hidden">${highlightAssets(parsed.headerText, assets)}</div>
+        <div class="clip-thumbs-row hidden" data-clip-thumbs="${clipObj.vn}"></div>
         ${shotsHtml}
         ${renderInlineNotes(clipNotes)}
       </article>
@@ -1752,10 +1810,165 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     `).join('')}</div>`;
   }
 
+  function extractClipAssetTags(raw) {
+    const hdr = (raw || '').split(/\r?\n镜头\s*0?1/)[0] || '';
+    const out = { chars: [], scenes: [], props: [] };
+    let cur = null;
+    for (const ln of hdr.split('\n')) {
+      const s = ln.trim();
+      if (s === '【出场人物】') cur = 'chars';
+      else if (s === '【场景】') cur = 'scenes';
+      else if (s === '【物品】') cur = 'props';
+      else if (s.startsWith('【') && !s.includes('=')) cur = null;
+      if (cur) {
+        for (const m of s.matchAll(/=\s*@(\d+[^\s】]+)/g)) {
+          if (!out[cur].includes(m[1])) out[cur].push(m[1]);
+        }
+      }
+    }
+    return out;
+  }
+
+  let _hydrateSeq = 0;
+  async function hydrateEpisodeAssets(book, epFull, clipRaws, showThirdCol) {
+    const seq = ++_hydrateSeq;
+    const gm = book.gallery || {};
+    const needCats = ['chars', 'scenes', 'props'].filter(c => gm[c]);
+    if (!needCats.length) return;
+
+    const stripEl = $('epAssetsStripWrap');
+    const colIn = $('paneAssetsInner');
+    if (stripEl) stripEl.innerHTML = `<div class="ep-assets-box"><div class="ep-assets-head"><span>本集实拍资产</span><span style="font-weight:500;color:var(--ink-3)">正在解密参考图…</span></div></div>`;
+    if (showThirdCol && colIn) colIn.innerHTML = `<div class="loading-box" style="padding:36px 8px;font-size:13px"><div class="spinner"></div>正在解密本集实拍资产…</div>`;
+
+    try {
+      const bundles = await Promise.all(needCats.map(c => ensureGalleryLoaded(book.id, c)));
+      if (seq !== _hydrateSeq || state.mode === 'gal') return;
+      const byCat = {};
+      needCats.forEach((c, i) => {
+        const m = Object.create(null);
+        for (const it of (bundles[i].items || [])) m[it.tag] = Object.assign({ _cat: c }, it);
+        byCat[c] = m;
+      });
+
+      const seenEp = new Set();
+      const epBuckets = { chars: [], scenes: [], props: [] };
+      const clipLists = {};
+
+      for (const cr of clipRaws) {
+        const tags = extractClipAssetTags(cr.raw);
+        const cList = [];
+        for (const cat of ['chars', 'scenes', 'props']) {
+          const map = byCat[cat] || {};
+          for (const stem of tags[cat]) {
+            const it = map[stem];
+            if (!it) continue;
+            cList.push(it);
+            const ek = `${cat}:${it.tag}`;
+            if (!seenEp.has(ek)) { seenEp.add(ek); epBuckets[cat].push(it); }
+          }
+        }
+        clipLists[cr.vn] = cList;
+      }
+
+      const epAll = [...epBuckets.chars, ...epBuckets.scenes, ...epBuckets.props];
+      state._epAssets = epAll;
+      state._clipAssets = clipLists;
+
+      // Populate compact clip thumbnails inside every storyboard card
+      for (const cr of clipRaws) {
+        const row = document.querySelector(`[data-clip-thumbs="${cr.vn}"]`);
+        const cList = clipLists[cr.vn] || [];
+        if (row && cList.length) {
+          row.classList.remove('hidden');
+          row.innerHTML = cList.map((it, idx) => {
+            const k = galKey(book.id, it._cat, it.tag);
+            const hasRw = getAssetNotes(book.id, it._cat, it.tag).length > 0;
+            const isOk = !hasRw && !!state.galOkMap[k];
+            const stCls = hasRw ? 'st-rw' : (isOk ? 'st-ok' : '');
+            return `<div class="ea-mini ${stCls}" data-clb-v="${cr.vn}" data-clb-i="${idx}" title="点击放大 @${esc(it.tag)}">
+              <img src="${it.img}" loading="lazy" alt="${esc(it.tag)}">
+              <div class="ea-mini-lbl">@${esc(it.tag)}</div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      // Populate inline episode strip (for mobile/tablet or single-pane modes)
+      if (stripEl) {
+        if (!epAll.length) {
+          stripEl.innerHTML = '';
+        } else {
+          stripEl.innerHTML = `<div class="ep-assets-box">
+            <div class="ep-assets-head">
+              <span>本集实拍资产 · 共 ${epAll.length} 张（人物${epBuckets.chars.length} / 场景${epBuckets.scenes.length} / 物品${epBuckets.props.length}）</span>
+              <button type="button" class="link-btn" style="padding:0;font-size:12px" data-open-gal="1">全书图库 ↗</button>
+            </div>
+            <div class="ep-assets-strip">${epAll.map((it, idx) => {
+              const k = galKey(book.id, it._cat, it.tag);
+              const hasRw = getAssetNotes(book.id, it._cat, it.tag).length > 0;
+              const isOk = !hasRw && !!state.galOkMap[k];
+              const stCls = hasRw ? 'st-rw' : (isOk ? 'st-ok' : '');
+              return `<div class="ea-mini ${stCls}" data-ep-lb="${idx}">
+                <img src="${it.img}" loading="lazy" alt="${esc(it.tag)}">
+                <div class="ea-mini-lbl">@${esc(it.tag)}</div>
+              </div>`;
+            }).join('')}</div>
+          </div>`;
+        }
+      }
+
+      // Populate wide-desktop 3rd column (#paneAssetsInner)
+      if (showThirdCol && colIn) {
+        if (!epAll.length) {
+          colIn.innerHTML = '<div style="padding:36px 8px;text-align:center;color:var(--ink-3);font-size:12.5px">本集暂无实拍资产</div>';
+        } else {
+          let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <strong style="font-size:13.5px">本集实拍资产（${epAll.length}张）</strong>
+            <button type="button" class="link-btn" style="padding:0;font-size:12px" data-open-gal="1">全书图库 ↗</button>
+          </div>`;
+          let lastCat = '';
+          epAll.forEach((it, idx) => {
+            if (it._cat !== lastCat) {
+              html += `<div class="ea-col-grp"><span>${CAT_LABELS[it._cat]}</span><span>${epBuckets[it._cat].length}张</span></div>`;
+              lastCat = it._cat;
+            }
+            const k = galKey(book.id, it._cat, it.tag);
+            const ns = getAssetNotes(book.id, it._cat, it.tag);
+            const hasRw = ns.length > 0;
+            const isOk = !hasRw && !!state.galOkMap[k];
+            const stCls = hasRw ? 'st-rw' : (isOk ? 'st-ok' : '');
+            html += `<article class="ea-col-card ${stCls}">
+              <div class="ea-col-img" data-ep-lb="${idx}">
+                <img src="${it.img}" loading="lazy" alt="${esc(it.tag)}">
+                <span class="gbadge">@${esc(it.tag)}</span>
+              </div>
+              <div class="ea-col-body">
+                <div class="ea-col-name">${it.id}. ${esc(it.name)}</div>
+                ${it.desc ? `<div class="ea-col-desc">${esc(it.desc)}</div>` : ''}
+                ${it.voice ? `<div class="gvoice" style="font-size:11px;padding:4px 6px"><strong>音色：</strong>${esc(it.voice)}</div>` : ''}
+                ${renderInlineNotes(ns)}
+                <div class="ea-col-acts">
+                  <button type="button" class="gabtn ${isOk ? 'ok-on' : ''}" data-eok-cat="${it._cat}" data-eok-tag="${esc(it.tag)}">${isOk ? '✓ 已通过' : '✓ 通过'}</button>
+                  <button type="button" class="gabtn ${hasRw ? 'rw-on' : ''}" data-erw-cat="${it._cat}" data-erw-tag="${esc(it.tag)}">${hasRw ? '✕ 意见(' + ns.length + ')' : '✕ 需重画'}</button>
+                </div>
+              </div>
+            </article>`;
+          });
+          colIn.innerHTML = html;
+        }
+      }
+    } catch (e) {
+      if (stripEl) stripEl.innerHTML = '';
+      if (showThirdCol && colIn) colIn.innerHTML = `<div style="padding:20px;color:var(--ink-3);font-size:12.5px">资产图加载失败：${esc(e.message || '网络异常')}</div>`;
+    }
+  }
+
   function renderEpisodeContent(book, epFull, clipRaws) {
     const assets = book.assets || {};
     const scenes = parseScriptScenes(epFull.script, epFull.clips);
     const isDesktop = window.innerWidth >= 920;
+    const isWideTri = window.innerWidth >= 1260 && state.mode === 'both';
 
     const bannerHtml = `
       <div class="ep-banner">
@@ -1772,31 +1985,37 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
           ${epFull.clips.map(vn => `<button type="button" class="clip-jump" data-jump-v="${vn}">跳至 V${String(vn).padStart(3, '0')}</button>`).join('')}
         </div>
       </div>
+      ${isWideTri ? '' : '<div id="epAssetsStripWrap"></div>'}
     `;
 
     const leftPane = $('paneLeft');
     const rightPane = $('paneRight');
+    const assetsPane = $('paneAssets');
     const leftIn = $('paneLeftInner');
     const rightIn = $('paneRightInner');
 
     if (state.mode === 'sc') {
       rightPane.classList.add('hidden');
+      assetsPane.classList.add('hidden');
       leftPane.classList.remove('hidden');
       leftIn.innerHTML = bannerHtml + scenes.map(s => renderScriptSceneCard(book, epFull, s, assets)).join('');
     } else if (state.mode === 'sb') {
       rightPane.classList.add('hidden');
+      assetsPane.classList.add('hidden');
       leftPane.classList.remove('hidden');
       leftIn.innerHTML = bannerHtml + clipRaws.map(c => renderStoryboardClipCard(book, epFull, c, assets)).join('');
     } else {
-      // 'both' -> side-by-side on desktop (>=920px), vertical scene-paired on mobile!
+      // 'both' (三合一) -> 3 columns on wide desktop (>=1260px), 2 columns + strip on 920-1259px, vertical paired + strip on mobile!
       if (isDesktop) {
         leftPane.classList.remove('hidden');
         rightPane.classList.remove('hidden');
+        assetsPane.classList.toggle('hidden', !isWideTri);
         leftIn.innerHTML = bannerHtml + scenes.map(s => renderScriptSceneCard(book, epFull, s, assets)).join('');
         rightIn.innerHTML = `<div class="ep-banner"><div class="ep-kicker">对应分镜（共 ${clipRaws.length} 条 · ${clipRaws.length * 30}秒）</div><h1 class="ep-h1">V${String(epFull.clips[0]).padStart(3, '0')} – V${String(epFull.clips[epFull.clips.length - 1]).padStart(3, '0')}</h1></div>`
           + clipRaws.map(c => renderStoryboardClipCard(book, epFull, c, assets)).join('');
       } else {
         rightPane.classList.add('hidden');
+        assetsPane.classList.add('hidden');
         leftPane.classList.remove('hidden');
         const paired = clipRaws.map((c, i) => {
           const sc = scenes[i];
@@ -1809,6 +2028,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         leftIn.innerHTML = bannerHtml + paired;
       }
     }
+    hydrateEpisodeAssets(book, epFull, clipRaws, isWideTri);
   }
 
   // ==================== NOTES & DISPATCH ====================
@@ -2083,6 +2303,42 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       openNoteModal({ bookId: book.id, bookShort: book.short, ep: 0, clip: 0, shot: 0, assetCat: state.galCat, assetTag: grw.dataset.grw });
       return;
     }
+    const openGal = e.target.closest('[data-open-gal]');
+    if (openGal) {
+      state.mode = 'gal'; updateModeButtons(); savePrefs(); loadAndRenderCurrentEpisode();
+      return;
+    }
+    const epLb = e.target.closest('[data-ep-lb]');
+    if (epLb) {
+      const book = curBook();
+      const list = state._epAssets || [];
+      const i = parseInt(epLb.dataset.epLb, 10);
+      if (list[i]) openLightbox(list, i, { bookId: book.id, bookShort: book.short, cat: list[i]._cat });
+      return;
+    }
+    const cLb = e.target.closest('[data-clb-v]');
+    if (cLb) {
+      const book = curBook();
+      const list = (state._clipAssets || {})[cLb.dataset.clbV] || [];
+      const i = parseInt(cLb.dataset.clbI, 10);
+      if (list[i]) openLightbox(list, i, { bookId: book.id, bookShort: book.short, cat: list[i]._cat });
+      return;
+    }
+    const eok = e.target.closest('[data-eok-tag]');
+    if (eok) {
+      const book = curBook(), k = galKey(book.id, eok.dataset.eokCat, eok.dataset.eokTag);
+      state.galOkMap[k] = !state.galOkMap[k];
+      savePrefs();
+      loadAndRenderCurrentEpisode();
+      toast(state.galOkMap[k] ? '已标为通过 ✓' : '已取消通过标记');
+      return;
+    }
+    const erw = e.target.closest('[data-erw-tag]');
+    if (erw) {
+      const book = curBook();
+      openNoteModal({ bookId: book.id, bookShort: book.short, ep: 0, clip: 0, shot: 0, assetCat: erw.dataset.erwCat, assetTag: erw.dataset.erwTag });
+      return;
+    }
     const ap = e.target.closest('[data-asset-tag]');
     if (ap) {
       openAssetPillPreview(ap.dataset.assetTag, ap.dataset.assetKind);
@@ -2128,17 +2384,20 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   $('lbOkBtn').addEventListener('click', () => {
     if (state.lbIdx < 0 || !state.lbMeta) return;
     const it = state.lbList[state.lbIdx], m = state.lbMeta;
-    const k = galKey(m.bookId, m.cat, it.tag);
+    const cat = it._cat || m.cat;
+    const k = galKey(m.bookId, cat, it.tag);
     state.galOkMap[k] = !state.galOkMap[k];
     savePrefs();
     openLightbox(state.lbList, state.lbIdx, m);
     if (state.mode === 'gal') loadAndRenderGallery(curBook());
+    else loadAndRenderCurrentEpisode();
     toast(state.galOkMap[k] ? '已标为通过 ✓' : '已取消通过标记');
   });
   $('lbRwBtn').addEventListener('click', () => {
     if (state.lbIdx < 0 || !state.lbMeta) return;
     const it = state.lbList[state.lbIdx], m = state.lbMeta;
-    openNoteModal({ bookId: m.bookId, bookShort: m.bookShort, ep: 0, clip: 0, shot: 0, assetCat: m.cat, assetTag: it.tag });
+    const cat = it._cat || m.cat;
+    openNoteModal({ bookId: m.bookId, bookShort: m.bookShort, ep: 0, clip: 0, shot: 0, assetCat: cat, assetTag: it.tag });
   });
   document.addEventListener('keydown', (e) => {
     if (state.lbIdx < 0 || !$('noteModal').classList.contains('hidden')) return;
@@ -2270,11 +2529,11 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   });
 
   // Responsive re-render on orientation / desktop resize
-  let lastDesktop = window.innerWidth >= 920;
+  let lastLayoutTier = window.innerWidth >= 1260 ? 2 : (window.innerWidth >= 920 ? 1 : 0);
   window.addEventListener('resize', () => {
-    const nowDesktop = window.innerWidth >= 920;
-    if (nowDesktop !== lastDesktop) {
-      lastDesktop = nowDesktop;
+    const nowTier = window.innerWidth >= 1260 ? 2 : (window.innerWidth >= 920 ? 1 : 0);
+    if (nowTier !== lastLayoutTier) {
+      lastLayoutTier = nowTier;
       if (state.manifest) loadAndRenderCurrentEpisode();
     }
   });
