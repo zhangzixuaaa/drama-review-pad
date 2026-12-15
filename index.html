@@ -725,7 +725,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       </div>
       <div id="epList" class="ep-list"></div>
       <div class="sb-foot">
-        <span id="progressText">已审 0 / 117 集</span>
+        <span id="progressText">已审 0 / 100 集</span>
         <button id="logoutBtn" class="link-btn" type="button">锁定退出</button>
       </div>
     </aside>
@@ -853,21 +853,21 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       <div>
         <label class="field-lbl">分配哪几批</label>
         <select id="dispBatch" class="ep-filter">
-          <option value="all">整本（第1-8批）</option>
-          <option value="1">第1批（EP01-12）</option>
-          <option value="2">第2批（EP13-27）</option>
-          <option value="3">第3批（EP28-42）</option>
-          <option value="4">第4批（EP43-57）</option>
-          <option value="5">第5批（EP58-72）</option>
-          <option value="6">第6批（EP73-87）</option>
-          <option value="7">第7批（EP88-102）</option>
-          <option value="8">第8批（EP103-117）</option>
-          <option value="1-2">第1-2批（EP01-27）</option>
-          <option value="3-4">第3-4批（EP28-57）</option>
-          <option value="5-6">第5-6批（EP58-87）</option>
-          <option value="7-8">第7-8批（EP88-117）</option>
-          <option value="1-4">前半本（第1-4批）</option>
-          <option value="5-8">后半本（第5-8批）</option>
+          <option value="all">整本（第1-8批 · EP01-100）</option>
+          <option value="1">第1批（EP01-13）</option>
+          <option value="2">第2批（EP14-26）</option>
+          <option value="3">第3批（EP27-39）</option>
+          <option value="4">第4批（EP40-52）</option>
+          <option value="5">第5批（EP53-64）</option>
+          <option value="6">第6批（EP65-76）</option>
+          <option value="7">第7批（EP77-88）</option>
+          <option value="8">第8批（EP89-100）</option>
+          <option value="1-2">第1-2批（EP01-26）</option>
+          <option value="3-4">第3-4批（EP27-52）</option>
+          <option value="5-6">第5-6批（EP53-76）</option>
+          <option value="7-8">第7-8批（EP77-100）</option>
+          <option value="1-4">前半本（第1-4批 · EP01-52）</option>
+          <option value="5-8">后半本（第5-8批 · EP53-100）</option>
         </select>
       </div>
     </div>
@@ -1415,7 +1415,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const headerHtml = `
       <div class="ep-banner" style="margin-bottom:12px">
         <div class="ep-kicker">
-          <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>资产高清总览（点击图片全屏放大，点左上角菜单可切换书1–书4）</span>
+          <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>资产高清总览（点击图片全屏放大，点左上角菜单可切换书1–书8；书5–书8实拍图待一键补齐后自动呈现）</span>
         </div>
         <h1 class="ep-h1">${esc(book.title)} · ${CAT_LABELS[cat]}总览（共 ${items.length} 张 · 已通过 ${okCnt} · 需修改 ${rwCnt}）</h1>
       </div>
@@ -1855,11 +1855,11 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   function buildAllBooksDispatchTable() {
     const base = location.origin + location.pathname;
     const incPwd = $('dispIncPwd').checked;
-    const lines = ['【四本书手机审稿总分工链接】'];
+    const lines = ['【八本书手机审稿总分工链接（100分钟一分钟一集版）】'];
     if (incPwd && state.passwordPlain) lines.push(`统一访问口令：${state.passwordPlain}`);
     lines.push('');
     for (const b of state.manifest.books) {
-      lines.push(`■ 书${b.num}《${b.short}》（117集 / 244条）`);
+      lines.push(`■ 书${b.num}《${b.short}》（100集 / 200条）`);
       lines.push(`  整本直达：${base}?b=${b.id}`);
       lines.push(`  第1-2批（EP01-27）：${base}?b=${b.id}&bat=1-2`);
       lines.push(`  第3-4批（EP28-57）：${base}?b=${b.id}&bat=3-4`);
