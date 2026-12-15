@@ -882,7 +882,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     <div id="dispatchPreview" class="dispatch-out"></div>
     <div class="row-btns">
       <button id="copyDispatchBtn" class="btn-acc" type="button">复制派单文案发微信</button>
-      <button id="copyAllBooksDispBtn" class="btn-sec" type="button">生成4书全部分工表</button>
+      <button id="copyAllBooksDispBtn" class="btn-sec" type="button">生成8书全部分工表</button>
     </div>
   </div>
 </div>
@@ -939,6 +939,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   const urlEp = parseInt(params.get('ep') || '0', 10) || 0;
   const urlMode = (params.get('mode') || '').trim().toLowerCase();
   const urlCat = (params.get('cat') || '').trim().toLowerCase();
+  const urlQ = (params.get('q') || '').trim();
 
   function parseBatchRange(raw) {
     if (!raw || raw === 'all') return null;
@@ -958,12 +959,12 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     bookId: 'B1',
     batchFilter: 0, // 0 = all visible, 1..8 = single batch
     assignRange: parseBatchRange(urlBatRaw), // [start, end] or null
-    assignBook: /^B[1-4]$/.test(urlBook) ? urlBook : '',
+    assignBook: /^B[1-8]$/.test(urlBook) ? urlBook : '',
     ep: 1,
     mode: (urlMode === 'gal' || urlMode === 'gallery') ? 'gal' : 'sb', // 'sb' | 'sc' | 'both' | 'gal'
     galCat: ['chars', 'scenes', 'props'].includes(urlCat) ? urlCat : 'chars',
     galFilter: 'all', // 'all' | 'todo' | 'ok' | 'rw'
-    galSearch: '',
+    galSearch: urlQ || '',
     galOkMap: {},     // "B1|chars|1tag": true
     lbList: [],
     lbIdx: -1,
@@ -1415,7 +1416,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const headerHtml = `
       <div class="ep-banner" style="margin-bottom:12px">
         <div class="ep-kicker">
-          <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>资产高清总览（点击图片全屏放大，点左上角菜单可切换书1–书8；书5–书8实拍图待一键补齐后自动呈现）</span>
+          <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>全8书 533 张高清实拍资产已入库（点击图片全屏放大，点左上角菜单可切换书1–书8）</span>
         </div>
         <h1 class="ep-h1">${esc(book.title)} · ${CAT_LABELS[cat]}总览（共 ${items.length} 张 · 已通过 ${okCnt} · 需修改 ${rwCnt}）</h1>
       </div>
@@ -1845,26 +1846,30 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const lines = [
       `【审稿分工邀请】${who ? who + ' 你好，麻烦帮忙审一下这部分：' : '麻烦帮忙一起审一下这部分分镜/剧本：'}`,
       `• 负责范围：书${book.num}《${book.short}》— ${batLabel}`,
-      `• 手机直达链接：${link}`,
+      `• 剧本分镜直达：${link}`,
+      `• 资产图库直达：${base}?b=${book.id}&mode=gal&cat=chars${who ? '&by=' + encodeURIComponent(who) : ''}`,
     ];
     if (incPwd && state.passwordPlain) lines.push(`• 访问口令：${state.passwordPlain}`);
-    lines.push('• 使用方法：微信点开 → 输口令 → 顶部可切换「分镜/剧本/对照」→ 有问题点镜头旁「+ 批注」→ 审完点右上角对话框「一键复制发微信」发回给我即可！');
+    lines.push('• 使用方法：微信点开 → 输口令 → 顶部可切换「分镜/剧本/对照/图库」→ 有问题点镜头旁「+ 批注」或图库点「✕ 需重画」→ 审完点右上角对话框「一键复制发微信」发回给我即可！');
     return lines.join('\n');
   }
 
   function buildAllBooksDispatchTable() {
     const base = location.origin + location.pathname;
     const incPwd = $('dispIncPwd').checked;
-    const lines = ['【八本书手机审稿总分工链接（100分钟一分钟一集版）】'];
+    const lines = ['【八本书手机审稿与资产图库总分工链接（100分钟一分钟一集版）】'];
     if (incPwd && state.passwordPlain) lines.push(`统一访问口令：${state.passwordPlain}`);
     lines.push('');
     for (const b of state.manifest.books) {
-      lines.push(`■ 书${b.num}《${b.short}》（100集 / 200条）`);
-      lines.push(`  整本直达：${base}?b=${b.id}`);
-      lines.push(`  第1-2批（EP01-27）：${base}?b=${b.id}&bat=1-2`);
-      lines.push(`  第3-4批（EP28-57）：${base}?b=${b.id}&bat=3-4`);
-      lines.push(`  第5-6批（EP58-87）：${base}?b=${b.id}&bat=5-6`);
-      lines.push(`  第7-8批（EP88-117）：${base}?b=${b.id}&bat=7-8`);
+      const gm = b.gallery || {};
+      const imgCnt = (gm.chars?.count || 0) + (gm.scenes?.count || 0) + (gm.props?.count || 0);
+      lines.push(`■ 书${b.num}《${b.title}》（100集 / 200条 · ${imgCnt}张实拍图）`);
+      lines.push(`  整本剧本分镜：${base}?b=${b.id}`);
+      lines.push(`  高清资产图库：${base}?b=${b.id}&mode=gal&cat=chars`);
+      lines.push(`  第1-2批（EP01-26）：${base}?b=${b.id}&bat=1-2`);
+      lines.push(`  第3-4批（EP27-52）：${base}?b=${b.id}&bat=3-4`);
+      lines.push(`  第5-6批（EP53-76）：${base}?b=${b.id}&bat=5-6`);
+      lines.push(`  第7-8批（EP77-100）：${base}?b=${b.id}&bat=7-8`);
       lines.push('');
     }
     return lines.join('\n');
@@ -2185,7 +2190,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   $('copyAllBooksDispBtn').addEventListener('click', () => {
     const tbl = buildAllBooksDispatchTable();
     $('dispatchPreview').textContent = tbl;
-    copyText(tbl, '四书全部分工总表已复制！');
+    copyText(tbl, '八书全部分工总表已复制！');
   });
 
   // Modal close handlers
@@ -2214,13 +2219,15 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   if (urlWho) $('reviewerInput').value = urlWho;
   else if (state.reviewer) $('reviewerInput').value = state.reviewer;
 
-  if (state.assignBook || state.assignRange) {
-    const bTxt = state.assignBook ? `书${state.assignBook.slice(1)}` : '全四书';
-    const rTxt = state.assignRange
-      ? (state.assignRange[0] === state.assignRange[1] ? `第${state.assignRange[0]}批` : `第${state.assignRange[0]}-${state.assignRange[1]}批`)
-      : '整本';
+  if (state.assignBook || state.assignRange || state.mode === 'gal') {
+    const bTxt = state.assignBook ? `书${state.assignBook.slice(1)}` : '全八书';
+    const rTxt = state.mode === 'gal'
+      ? '高清资产图库'
+      : (state.assignRange
+          ? (state.assignRange[0] === state.assignRange[1] ? `第${state.assignRange[0]}批` : `第${state.assignRange[0]}-${state.assignRange[1]}批`)
+          : '整本');
     const wTxt = urlWho ? ` · 审稿人：${urlWho}` : '';
-    $('lockAssignPill').textContent = `已识别分工直达链接：${bTxt} ${rTxt}${wTxt}`;
+    $('lockAssignPill').textContent = `已识别直达链接：${bTxt} ${rTxt}${wTxt}`;
     $('lockAssignPill').classList.remove('hidden');
   }
 
