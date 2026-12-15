@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="ivory" data-font="sans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>短剧审稿工作台</title>
+<style>
+:root {
+  --canvas: #F5F2EB;
+  --chrome: #ECE8DE;
+  --surface: #FDFCF9;
+  --surface-2: #F3EFE6;
+  --hover: rgba(30, 26, 20, 0.05);
+  --line: rgba(30, 26, 20, 0.09);
+  --line-strong: rgba(30, 26, 20, 0.16);
+  --ink: #1D1B18;
+  --ink-2: #57524A;
+  --ink-3: #8D867B;
+  --accent: #9A4A28;
+  --accent-soft: rgba(154, 74, 40, 0.1);
+  --accent-ring: rgba(154, 74, 40, 0.28);
+  --dlg-rule: #9A4A28;
+  --dlg-bg: rgba(154, 74, 40, 0.05);
+  --char-bg: rgba(37, 99, 235, 0.085);
+  --char-fg: #1E40AF;
+  --scene-bg: rgba(21, 128, 61, 0.085);
+  --scene-fg: #166534;
+  --prop-bg: rgba(180, 83, 9, 0.095);
+  --prop-fg: #92400E;
+  --done: #15803D;
+  --done-soft: rgba(21, 128, 61, 0.1);
+  --warn-bg: rgba(217, 119, 6, 0.11);
+  --warn-fg: #92400E;
+  --danger: #B91C1C;
+  --shadow: 0 10px 32px rgba(24, 22, 18, 0.14);
+  --fs: 17px;
+  --lh: 1.8;
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --font-body: var(--font-sans);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+[data-font="serif"] { --font-body: var(--font-serif); }
+[data-theme="snow"] {
+  --canvas: #F5F6F8; --chrome: #EBEDF0; --surface: #FFFFFF; --surface-2: #F3F4F6;
+  --line: rgba(15, 23, 42, 0.085); --line-strong: rgba(15, 23, 42, 0.16);
+  --ink: #111827; --ink-2: #4B5563; --ink-3: #8B93A1;
+  --accent: #2563EB; --accent-soft: rgba(37, 99, 235, 0.09); --accent-ring: rgba(37, 99, 235, 0.25);
+  --dlg-rule: #2563EB; --dlg-bg: rgba(37, 99, 235, 0.04);
+}
+[data-theme="sage"] {
+  --canvas: #EAF1EA; --chrome: #DFE9DF; --surface: #F6FAF6; --surface-2: #E7F0E7;
+  --line: rgba(20, 40, 24, 0.09); --line-strong: rgba(20, 40, 24, 0.16);
+  --ink: #1B271D; --ink-2: #485B4C; --ink-3: #7A8E7E;
+  --accent: #166534; --accent-soft: rgba(22, 101, 52, 0.1); --accent-ring: rgba(22, 101, 52, 0.25);
+  --dlg-rule: #15803D; --dlg-bg: rgba(21, 128, 61, 0.05);
+}
+[data-theme="noir"] {
+  --canvas: #0E1117; --chrome: #131822; --surface: #171D28; --surface-2: #1E2534;
+  --hover: rgba(255, 255, 255, 0.06); --line: rgba(255, 255, 255, 0.085); --line-strong: rgba(255, 255, 255, 0.16);
+  --ink: #E6E9EF; --ink-2: #A0AAB8; --ink-3: #6C7687;
+  --accent: #E5A93C; --accent-soft: rgba(229, 169, 60, 0.14); --accent-ring: rgba(229, 169, 60, 0.3);
+  --dlg-rule: #D99A2E; --dlg-bg: rgba(229, 169, 60, 0.075);
+  --char-bg: rgba(96, 165, 250, 0.16); --char-fg: #93C5FD;
+  --scene-bg: rgba(74, 222, 128, 0.15); --scene-fg: #86EFAC;
+  --prop-bg: rgba(251, 146, 60, 0.16); --prop-fg: #FDBA74;
+  --done: #4ADE80; --done-soft: rgba(74, 222, 128, 0.14);
+  --warn-bg: rgba(251, 191, 36, 0.14); --warn-fg: #FDE68A;
+  --danger: #F87171;
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
+  background: var(--canvas); color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font-family: inherit; }
+svg { display: block; flex-shrink: 0; }
+.hidden { display: none !important; }
+
+/* ================= UNLOCK GATE ================= */
+#lockScreen {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--canvas);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(20px + var(--sat)) 20px calc(24px + var(--sab));
+  overflow-y: auto;
+}
+.lock-card {
+  width: 100%; max-width: 400px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px; padding: 28px 24px 24px;
+  box-shadow: var(--shadow);
+}
+.lock-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--accent);
+  background: var(--accent-soft); padding: 4px 10px; border-radius: 99px;
+  margin-bottom: 14px;
+}
+.lock-title { margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.lock-sub { margin: 0 0 18px; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.assign-pill {
+  background: var(--warn-bg); color: var(--warn-fg);
+  font-size: 12.5px; font-weight: 600; padding: 8px 12px; border-radius: 10px;
+  margin-bottom: 16px; line-height: 1.5;
+}
+.field-lbl { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin: 0 0 6px; }
+.inp-wrap { position: relative; margin-bottom: 14px; }
+.inp {
+  width: 100%; height: 46px; border-radius: 12px;
+  border: 1.5px solid var(--line-strong); background: var(--canvas); color: var(--ink);
+  padding: 0 14px; font-size: 16px; outline: none; transition: border-color .15s;
+}
+.inp:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.inp.has-eye { padding-right: 46px; }
+.eye-btn {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border: none; background: transparent;
+  color: var(--ink-3); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border-radius: 8px;
+}
+.chk-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--ink-2); margin: 2px 0 18px; cursor: pointer;
+}
+.chk-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+.btn-primary {
+  width: 100%; height: 48px; border-radius: 12px; border: none;
+  background: var(--accent); color: #fff; font-size: 15.5px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: opacity .15s;
+}
+.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+.lock-err {
+  margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(185, 28, 28, 0.1); color: var(--danger);
+  font-size: 13px; font-weight: 500; line-height: 1.5;
+}
+.lock-foot {
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 11.5px; color: var(--ink-3); text-align: center; line-height: 1.6;
+}
+
+/* ================= APP SHELL ================= */
+#app { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
+
+/* Top Bar */
+.topbar {
+  flex: 0 0 auto;
+  padding: calc(6px + var(--sat)) 10px 6px;
+  min-height: calc(52px + var(--sat));
+  background: var(--chrome); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px; z-index: 40;
+}
+.menu-btn {
+  height: 36px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; cursor: pointer; max-width: 44vw;
+}
+.menu-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mode-seg {
+  display: inline-flex; padding: 3px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--line); gap: 2px;
+  margin: 0 auto;
+}
+.mode-seg button {
+  height: 30px; padding: 0 11px; border: none; border-radius: 7px;
+  background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: all .14s;
+}
+.mode-seg button.active {
+  background: var(--surface); color: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.top-actions { display: flex; align-items: center; gap: 4px; }
+.icon-btn {
+  position: relative; width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid transparent; background: transparent; color: var(--ink-2);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 13.5px; font-weight: 700;
+}
+.icon-btn:hover, .icon-btn.active { background: var(--surface); color: var(--accent); border-color: var(--line); }
+.badge-dot {
+  position: absolute; top: 3px; right: 3px; min-width: 16px; height: 16px;
+  padding: 0 4px; border-radius: 99px; background: var(--accent); color: #fff;
+  font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+
+/* Assignment Context Strip */
+.assign-bar {
+  flex: 0 0 auto;
+  background: var(--warn-bg); color: var(--warn-fg);
+  border-bottom: 1px solid var(--line);
+  padding: 6px 14px; font-size: 12.5px; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.assign-bar button {
+  border: 1px solid currentColor; background: transparent; color: inherit;
+  border-radius: 6px; padding: 2px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+
+/* Main Workspace */
+.workspace { flex: 1 1 auto; display: flex; min-height: 0; position: relative; }
+
+/* Desktop Sidebar / Mobile Slide-Over Drawer */
+.drawer-mask {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(2px);
+}
+.sidebar {
+  width: 300px; max-width: 86vw; flex: 0 0 300px;
+  background: var(--surface); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; min-height: 0; z-index: 70;
+}
+@media (max-width: 919px) {
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    transform: translateX(-104%); transition: transform .22s ease;
+    padding-top: var(--sat); padding-bottom: var(--sab);
+    box-shadow: var(--shadow);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+.sb-head {
+  padding: 12px 14px 10px; border-bottom: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.sb-head-top { display: flex; align-items: center; justify-content: space-between; }
+.sb-title { font-size: 14px; font-weight: 700; }
+.book-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.book-pill {
+  padding: 8px 9px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--ink-2); text-align: left;
+  cursor: pointer; font-size: 12.5px; font-weight: 600; transition: all .14s;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.book-pill .bp-num { font-size: 10.5px; font-family: var(--font-mono); color: var(--ink-3); }
+.book-pill.active {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+}
+.book-pill.active .bp-num { color: var(--accent); }
+.batch-pills {
+  display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+}
+.batch-pills::-webkit-scrollbar { display: none; }
+.batch-pill {
+  flex: 0 0 auto; height: 28px; padding: 0 10px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.batch-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ep-filter {
+  width: 100%; height: 34px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--canvas); color: var(--ink); padding: 0 10px; font-size: 13px; outline: none;
+}
+.ep-list { flex: 1 1 auto; overflow-y: auto; padding: 8px; -webkit-overflow-scrolling: touch; }
+.ep-item {
+  width: 100%; border: none; background: transparent; color: var(--ink);
+  padding: 10px 10px; border-radius: 10px; text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; margin-bottom: 2px;
+}
+.ep-item:hover { background: var(--hover); }
+.ep-item.active { background: var(--accent-soft); color: var(--accent); }
+.ep-num {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  min-width: 42px; color: var(--ink-3);
+}
+.ep-item.active .ep-num { color: var(--accent); }
+.ep-t {
+  flex: 1; font-size: 13.5px; font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ep-meta-tags { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.ep-done-mark { color: var(--done); font-size: 13px; font-weight: 800; }
+.ep-note-cnt {
+  font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px;
+  background: var(--warn-bg); color: var(--warn-fg);
+}
+.sb-foot {
+  padding: 10px 14px; border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-2);
+}
+.link-btn {
+  border: none; background: transparent; color: var(--accent);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 4px 6px;
+}
+
+/* Content Area */
+.reader-main {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; min-height: 0;
+}
+.panes {
+  flex: 1 1 auto; min-height: 0; display: flex; overflow: hidden;
+}
+.pane {
+  flex: 1 1 50%; min-width: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px 16px 32px;
+}
+.pane + .pane { border-left: 1px solid var(--line); }
+.pane-inner { max-width: 720px; margin: 0 auto; }
+
+/* Loading indicator */
+.loading-box {
+  padding: 64px 20px; text-align: center; color: var(--ink-2); font-size: 14px;
+}
+.spinner {
+  width: 28px; height: 28px; border: 3px solid var(--line-strong);
+  border-top-color: var(--accent); border-radius: 50%;
+  margin: 0 auto 12px; animation: spin .75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Episode Banner */
+.ep-banner {
+  margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+}
+.ep-kicker {
+  font-size: 12px; font-weight: 600; color: var(--accent);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px;
+}
+.ep-h1 { margin: 0; font-size: calc(var(--fs) * 1.18); font-weight: 800; line-height: 1.35; }
+.ep-clips-row {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+}
+.clip-jump {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+  padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink-2); cursor: pointer;
+}
+.clip-jump:active { background: var(--accent-soft); color: var(--accent); }
+
+/* Cards (Script Scene & Storyboard Clip) */
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 16px; padding: 15px 15px 14px; margin-bottom: 14px;
+}
+.card-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line);
+}
+.card-title-wrap { min-width: 0; }
+.card-tag {
+  display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px;
+  margin-bottom: 4px;
+}
+.card-title { font-size: calc(var(--fs) * 0.94); font-weight: 700; line-height: 1.4; }
+.card-meta { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; line-height: 1.5; }
+.note-trigger {
+  flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-2);
+  font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+}
+.note-trigger:active, .note-trigger.has { background: var(--warn-bg); color: var(--warn-fg); border-color: transparent; }
+
+/* Asset Pills */
+.asset-pill {
+  display: inline-block; padding: 0 6px; margin: 0 2px; border-radius: 5px;
+  font-size: 0.88em; font-weight: 600; vertical-align: baseline;
+}
+.asset-c { background: var(--char-bg); color: var(--char-fg); }
+.asset-s { background: var(--scene-bg); color: var(--scene-fg); }
+.asset-p { background: var(--prop-bg); color: var(--prop-fg); }
+
+/* Script Lines */
+.sc-body { font-family: var(--font-body); font-size: var(--fs); line-height: var(--lh); }
+.sc-meta-line {
+  font-family: var(--font-sans); font-size: calc(var(--fs) * 0.8); color: var(--ink-2);
+  background: var(--surface-2); padding: 7px 10px; border-radius: 9px; margin-bottom: 8px; line-height: 1.55;
+}
+.sc-action { margin: 8px 0; color: var(--ink-2); }
+.sc-sfx {
+  font-family: var(--font-sans); font-size: calc(var(--fs) * 0.8); color: var(--ink-3);
+  margin: 8px 0; padding: 6px 10px; background: var(--surface-2); border-radius: 8px;
+}
+.dlg-box {
+  margin: 9px 0; padding: 8px 12px; border-left: 3px solid var(--dlg-rule);
+  background: var(--dlg-bg); border-radius: 0 10px 10px 0;
+}
+.dlg-spk { font-family: var(--font-sans); font-size: calc(var(--fs) * 0.82); font-weight: 700; color: var(--accent); }
+.dlg-mood { font-family: var(--font-sans); font-size: calc(var(--fs) * 0.78); color: var(--ink-2); font-weight: 400; }
+.dlg-txt { font-weight: 600; color: var(--ink); margin-top: 2px; }
+body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.dlg-only .shot-tech { display: none; }
+
+/* Storyboard Header Details & Shots */
+.clip-summary-toggle {
+  width: 100%; border: 1px dashed var(--line-strong); background: var(--surface-2);
+  color: var(--ink-2); border-radius: 10px; padding: 8px 11px; text-align: left;
+  font-size: 12.5px; font-weight: 600; cursor: pointer; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.clip-hdr-detail {
+  background: var(--surface-2); border-radius: 10px; padding: 10px 12px;
+  font-size: calc(var(--fs) * 0.82); line-height: 1.65; color: var(--ink-2);
+  margin-bottom: 12px; white-space: pre-wrap;
+}
+.shot-item {
+  position: relative; padding: 12px 0 12px 14px;
+  border-left: 2px solid var(--line-strong); margin-left: 8px;
+}
+.shot-item + .shot-item { border-top: 1px dashed var(--line); }
+.shot-dot {
+  position: absolute; left: -9px; top: 14px; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--surface); border: 2px solid var(--ink-3);
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; color: var(--ink-2);
+}
+.shot-item.has-dlg .shot-dot { border-color: var(--accent); background: var(--accent); color: #fff; }
+.shot-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;
+}
+.shot-hdr { font-size: calc(var(--fs) * 0.84); font-weight: 700; color: var(--ink-2); }
+.shot-vis {
+  font-family: var(--font-body); font-size: var(--fs); line-height: var(--lh);
+  color: var(--ink); margin: 4px 0 6px;
+}
+.shot-tech {
+  font-size: calc(var(--fs) * 0.8); line-height: 1.6; color: var(--ink-2);
+  background: var(--surface-2); border-radius: 9px; padding: 7px 10px; margin-top: 6px;
+}
+.shot-tech div + div { margin-top: 4px; }
+.shot-tech strong { color: var(--ink); font-weight: 600; }
+
+/* Inline Notes Preview */
+.inline-notes { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+.inline-note {
+  background: var(--warn-bg); color: var(--warn-fg);
+  border-radius: 8px; padding: 6px 10px; font-size: 12.5px; line-height: 1.5;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+}
+.inline-note button {
+  border: none; background: transparent; color: inherit; opacity: .7;
+  font-size: 12px; cursor: pointer; padding: 0 2px;
+}
+
+/* Stacked Compare Mode Section Divider */
+.cmp-label {
+  font-size: 11.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.04em;
+  text-transform: uppercase; margin: 14px 2px 6px;
+}
+
+/* Sticky Bottom Navigation Bar */
+.bottombar {
+  flex: 0 0 auto;
+  padding: 8px 12px calc(8px + var(--sab));
+  background: var(--chrome); border-top: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px; z-index: 40;
+}
+.nav-btn {
+  height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: 13.5px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.nav-btn.done-on { background: var(--done-soft); color: var(--done); border-color: var(--done); }
+.nav-mid { flex: 1; display: flex; gap: 8px; justify-content: center; }
+
+/* Sheets / Modals */
+.modal-mask {
+  position: fixed; inset: 0; z-index: 120;
+  background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+@media (min-width: 720px) { .modal-mask { align-items: center; padding: 20px; } }
+.sheet {
+  width: 100%; max-width: 540px; max-height: 86dvh;
+  background: var(--surface); border-radius: 20px 20px 0 0;
+  padding: 18px 18px calc(18px + var(--sab));
+  display: flex; flex-direction: column; gap: 12px;
+  box-shadow: var(--shadow); overflow-y: auto;
+}
+@media (min-width: 720px) { .sheet { border-radius: 20px; padding-bottom: 20px; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-title { font-size: 16px; font-weight: 700; margin: 0; }
+.close-x {
+  width: 32px; height: 32px; border-radius: 99px; border: none;
+  background: var(--surface-2); color: var(--ink-2); font-size: 18px; cursor: pointer;
+}
+.tag-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.tag-chip {
+  padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line-strong);
+  background: var(--surface-2); color: var(--ink-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.tag-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ta {
+  width: 100%; min-height: 96px; border-radius: 12px;
+  border: 1.5px solid var(--line-strong); background: var(--canvas); color: var(--ink);
+  padding: 10px 12px; font-size: 15px; line-height: 1.6; resize: vertical; outline: none;
+}
+.ta:focus { border-color: var(--accent); }
+.row-btns { display: flex; gap: 8px; }
+.btn-sec {
+  flex: 1; height: 42px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.btn-acc {
+  flex: 1; height: 42px; border-radius: 10px; border: none;
+  background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.aa-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+}
+.aa-row:last-child { border-bottom: none; }
+.theme-swatches { display: flex; gap: 8px; }
+.swatch {
+  padding: 6px 11px; border-radius: 9px; border: 1.5px solid var(--line-strong);
+  font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-ring); }
+.note-card {
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 12px; padding: 11px 12px;
+}
+.note-card-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 4px;
+}
+.note-card-txt { font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+.dispatch-out {
+  background: var(--canvas); border: 1px solid var(--line-strong);
+  border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.65;
+  white-space: pre-wrap; word-break: break-all; max-height: 220px; overflow-y: auto;
+  font-family: var(--font-mono);
+}
+.toast {
+  position: fixed; left: 50%; bottom: calc(74px + var(--sab)); transform: translateX(-50%);
+  z-index: 300; background: rgba(20, 20, 20, 0.9); color: #fff;
+  padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600;
+  pointer-events: none; opacity: 0; transition: opacity .18s;
+}
+.toast.show { opacity: 1; }
+@media (min-width: 920px) {
+  .pane { padding: 22px 28px 40px; }
+  .menu-btn .mobile-only { display: none; }
+}
+@media (max-width: 919px) {
+  .desktop-only { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOCK SCREEN ==================== -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      AES-256 端到端加密审稿台
+    </div>
+    <h1 class="lock-title">短剧剧本与分镜审稿</h1>
+    <p class="lock-sub">全站内容均已加密存储，仅持团队访问口令可在本地解密阅读与批注。</p>
+    <div id="lockAssignPill" class="assign-pill hidden"></div>
+
+    <label class="field-lbl" for="pwdInput">访问口令</label>
+    <div class="inp-wrap">
+      <input id="pwdInput" class="inp has-eye" type="password" placeholder="请输入团队访问口令" autocomplete="current-password">
+      <button type="button" class="eye-btn" id="togglePwdBtn" aria-label="显示密码">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+
+    <label class="field-lbl" for="reviewerInput">你的署名（选填，用于导出意见区分审稿人）</label>
+    <div class="inp-wrap">
+      <input id="reviewerInput" class="inp" type="text" placeholder="例如：小王 / 编审A" maxlength="20">
+    </div>
+
+    <label class="chk-row">
+      <input type="checkbox" id="rememberChk" checked>
+      <span>本机记住口令（下次微信点开自动解锁）</span>
+    </label>
+
+    <button id="unlockBtn" class="btn-primary" type="button">验证口令并进入审稿</button>
+    <div id="lockErr" class="lock-err hidden"></div>
+    <div class="lock-foot">按批次按需解密加载 · 手机流量极省 · 批注保存在本机并可一键发微信</div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <button id="menuBtn" class="menu-btn" type="button">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span id="topBookLabel">书1 · EP01</span>
+    </button>
+
+    <div class="mode-seg" id="modeSeg">
+      <button type="button" data-mode="sb" class="active">分镜</button>
+      <button type="button" data-mode="sc">剧本</button>
+      <button type="button" data-mode="both">对照</button>
+    </div>
+
+    <div class="top-actions">
+      <button id="aaBtn" class="icon-btn" type="button" title="字号与主题">Aa</button>
+      <button id="notesBtn" class="icon-btn" type="button" title="审稿意见箱">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span id="notesBadge" class="badge-dot hidden">0</span>
+      </button>
+      <button id="dispatchBtn" class="icon-btn" type="button" title="分工派单链接">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="assignBar" class="assign-bar hidden">
+    <span id="assignBarText"></span>
+    <button id="clearAssignBtn" type="button">看全书</button>
+  </div>
+
+  <div class="workspace">
+    <div id="drawerMask" class="drawer-mask hidden"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sb-head">
+        <div class="sb-head-top">
+          <span class="sb-title">选书 · 分批 · 目录</span>
+          <button id="closeDrawerBtn" class="close-x" type="button" style="display:none">×</button>
+        </div>
+        <div id="bookPills" class="book-pills"></div>
+        <div id="batchPills" class="batch-pills"></div>
+        <input id="epFilter" class="ep-filter" type="search" placeholder="搜集数 / 标题（如 12 或 医院）">
+      </div>
+      <div id="epList" class="ep-list"></div>
+      <div class="sb-foot">
+        <span id="progressText">已审 0 / 117 集</span>
+        <button id="logoutBtn" class="link-btn" type="button">锁定退出</button>
+      </div>
+    </aside>
+
+    <main class="reader-main">
+      <div id="panes" class="panes">
+        <section id="paneLeft" class="pane"><div id="paneLeftInner" class="pane-inner"></div></section>
+        <section id="paneRight" class="pane hidden"><div id="paneRightInner" class="pane-inner"></div></section>
+      </div>
+
+      <footer class="bottombar">
+        <button id="prevEpBtn" class="nav-btn" type="button">‹ 上一集</button>
+        <div class="nav-mid">
+          <button id="doneBtn" class="nav-btn" type="button">标为已审</button>
+          <button id="quickNoteBtn" class="nav-btn" type="button">✎ 记意见</button>
+        </div>
+        <button id="nextEpBtn" class="nav-btn" type="button">下一集 ›</button>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== AA SETTINGS SHEET ==================== -->
+<div id="aaModal" class="modal-mask hidden">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title">阅读设置</h2>
+      <button class="close-x" data-close="aaModal" type="button">×</button>
+    </div>
+    <div class="aa-row">
+      <span>字号大小</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button id="fsDown" class="nav-btn" style="height:34px;padding:0 12px" type="button">A-</button>
+        <strong id="fsVal" style="min-width:40px;text-align:center">17px</strong>
+        <button id="fsUp" class="nav-btn" style="height:34px;padding:0 12px" type="button">A+</button>
+      </div>
+    </div>
+    <div class="aa-row">
+      <span>护眼主题</span>
+      <div class="theme-swatches" id="themeSwatches">
+        <button class="swatch" data-t="ivory" style="background:#F5F2EB;color:#1D1B18" type="button">暖纸</button>
+        <button class="swatch" data-t="snow" style="background:#FFFFFF;color:#111827" type="button">素白</button>
+        <button class="swatch" data-t="sage" style="background:#EAF1EA;color:#1B271D" type="button">护眼绿</button>
+        <button class="swatch" data-t="noir" style="background:#171D28;color:#E6E9EF" type="button">深夜</button>
+      </div>
+    </div>
+    <div class="aa-row">
+      <span>正文字体</span>
+      <div class="mode-seg" id="fontSeg" style="margin:0">
+        <button type="button" data-f="sans" class="active">无衬线</button>
+        <button type="button" data-f="serif">宋体</button>
+      </div>
+    </div>
+    <div class="aa-row">
+      <span>只看台词（隐藏动作与构图）</span>
+      <input id="dlgOnlyChk" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)">
+    </div>
+    <div class="aa-row">
+      <span>展开分镜构图与光氛围详情</span>
+      <input id="showTechChk" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--accent)">
+    </div>
+    <div class="aa-row">
+      <span>当前审稿人署名</span>
+      <input id="reviewerEdit" class="ep-filter" style="width:150px" placeholder="未填">
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADD NOTE SHEET ==================== -->
+<div id="noteModal" class="modal-mask hidden">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="noteModalTitle">添加审稿意见</h2>
+      <button class="close-x" data-close="noteModal" type="button">×</button>
+    </div>
+    <div id="noteAnchorLabel" style="font-size:13px;font-weight:700;color:var(--accent)"></div>
+    <div class="tag-grid" id="issueTagGrid">
+      <button type="button" class="tag-chip active" data-tag="画面穿帮">画面穿帮</button>
+      <button type="button" class="tag-chip" data-tag="台词别扭">台词别扭</button>
+      <button type="button" class="tag-chip" data-tag="动作太密">动作太密</button>
+      <button type="button" class="tag-chip" data-tag="人物/服装错">人物/服装错</button>
+      <button type="button" class="tag-chip" data-tag="剧情不连贯">剧情不连贯</button>
+      <button type="button" class="tag-chip" data-tag="合规风险">合规风险</button>
+      <button type="button" class="tag-chip" data-tag="其他建议">其他建议</button>
+    </div>
+    <textarea id="noteTextarea" class="ta" placeholder="写下具体问题或修改建议（例如：这里转身说话看不到嘴，建议先说完再转身）"></textarea>
+    <div class="row-btns">
+      <button class="btn-sec" data-close="noteModal" type="button">取消</button>
+      <button id="saveNoteBtn" class="btn-acc" type="button">保存意见</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== NOTES DRAWER SHEET ==================== -->
+<div id="notesListModal" class="modal-mask hidden">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="notesListTitle">审稿意见箱</h2>
+      <button class="close-x" data-close="notesListModal" type="button">×</button>
+    </div>
+    <div class="row-btns">
+      <button id="copyAllNotesBtn" class="btn-acc" type="button">一键复制发微信</button>
+      <button id="downloadNotesBtn" class="btn-sec" style="flex:0 0 auto;padding:0 14px" type="button">导出TXT</button>
+    </div>
+    <div id="notesListBody" style="display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow-y:auto"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--line)">
+      <span style="font-size:12px;color:var(--ink-3)">所有意见存在本机浏览器，复制后发群即可</span>
+      <button id="clearNotesBtn" class="link-btn" style="color:var(--danger)" type="button">清空意见</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BOSS DISPATCH SHEET ==================== -->
+<div id="dispatchModal" class="modal-mask hidden">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title">分工派单 · 生成微信审稿链接</h2>
+      <button class="close-x" data-close="dispatchModal" type="button">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div>
+        <label class="field-lbl">分配哪本书</label>
+        <select id="dispBook" class="ep-filter"></select>
+      </div>
+      <div>
+        <label class="field-lbl">分配哪几批</label>
+        <select id="dispBatch" class="ep-filter">
+          <option value="all">整本（第1-8批）</option>
+          <option value="1">第1批（EP01-12）</option>
+          <option value="2">第2批（EP13-27）</option>
+          <option value="3">第3批（EP28-42）</option>
+          <option value="4">第4批（EP43-57）</option>
+          <option value="5">第5批（EP58-72）</option>
+          <option value="6">第6批（EP73-87）</option>
+          <option value="7">第7批（EP88-102）</option>
+          <option value="8">第8批（EP103-117）</option>
+          <option value="1-2">第1-2批（EP01-27）</option>
+          <option value="3-4">第3-4批（EP28-57）</option>
+          <option value="5-6">第5-6批（EP58-87）</option>
+          <option value="7-8">第7-8批（EP88-117）</option>
+          <option value="1-4">前半本（第1-4批）</option>
+          <option value="5-8">后半本（第5-8批）</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="field-lbl">指定审稿人（选填，点开自动带署名）</label>
+      <input id="dispWho" class="ep-filter" placeholder="例如：小王 / 责编B">
+    </div>
+    <label class="chk-row" style="margin:0">
+      <input type="checkbox" id="dispIncPwd" checked>
+      <span>在邀请文案里附带本次访问口令</span>
+    </label>
+    <div id="dispatchPreview" class="dispatch-out"></div>
+    <div class="row-btns">
+      <button id="copyDispatchBtn" class="btn-acc" type="button">复制派单文案发微信</button>
+      <button id="copyAllBooksDispBtn" class="btn-sec" type="button">生成4书全部分工表</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MANUAL COPY FALLBACK MODAL ==================== -->
+<div id="copyFallbackModal" class="modal-mask hidden">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title">长按全选复制</h2>
+      <button class="close-x" data-close="copyFallbackModal" type="button">×</button>
+    </div>
+    <textarea id="copyFallbackTa" class="ta" style="min-height:220px;font-size:13px" readonly></textarea>
+    <button class="btn-acc" data-close="copyFallbackModal" type="button">我已复制</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const LS_KEY = 'drama_review_pad_v1';
+  const $ = (id) => document.getElementById(id);
+
+  // URL params: ?b=B1&bat=1-2&by=小王&ep=5
+  const params = new URLSearchParams(location.search);
+  const urlBook = (params.get('b') || '').toUpperCase();
+  const urlBatRaw = (params.get('bat') || '').trim();
+  const urlWho = (params.get('by') || '').trim();
+  const urlEp = parseInt(params.get('ep') || '0', 10) || 0;
+
+  function parseBatchRange(raw) {
+    if (!raw || raw === 'all') return null;
+    const m = raw.match(/^(\d+)(?:-(\d+))?$/);
+    if (!m) return null;
+    const a = Math.max(1, Math.min(8, parseInt(m[1], 10)));
+    const b = m[2] ? Math.max(a, Math.min(8, parseInt(m[2], 10))) : a;
+    return [a, b];
+  }
+
+  const state = {
+    cryptoKey: null,
+    passwordPlain: '',
+    manifest: null,
+    chunkCache: {}, // key: "B1_b1" -> decrypted object
+    bookId: 'B1',
+    batchFilter: 0, // 0 = all visible, 1..8 = single batch
+    assignRange: parseBatchRange(urlBatRaw), // [start, end] or null
+    assignBook: /^B[1-4]$/.test(urlBook) ? urlBook : '',
+    ep: 1,
+    mode: 'sb', // 'sb' | 'sc' | 'both'
+    fs: window.innerWidth >= 920 ? 18 : 17,
+    theme: 'ivory',
+    font: 'sans',
+    dlgOnly: false,
+    showTech: true,
+    reviewer: urlWho || '',
+    doneMap: {},   // "B1_1": true
+    notes: [],     // [{id, bookId, bookShort, ep, clip, shot, tag, text, who, ts}]
+    pendingNote: null,
+  };
+
+  function loadPrefs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      if (saved.theme) state.theme = saved.theme;
+      if (saved.font) state.font = saved.font;
+      if (saved.fs) state.fs = Math.max(14, Math.min(28, saved.fs));
+      if (typeof saved.dlgOnly === 'boolean') state.dlgOnly = saved.dlgOnly;
+      if (typeof saved.showTech === 'boolean') state.showTech = saved.showTech;
+      if (saved.mode) state.mode = saved.mode;
+      if (!state.reviewer && saved.reviewer) state.reviewer = saved.reviewer;
+      if (saved.doneMap) state.doneMap = saved.doneMap;
+      if (Array.isArray(saved.notes)) state.notes = saved.notes;
+      if (!state.assignBook && saved.lastBook) state.bookId = saved.lastBook;
+      if (!urlEp && !state.assignRange && saved.lastEp) state.ep = saved.lastEp;
+      return saved;
+    } catch {
+      return {};
+    }
+  }
+
+  function savePrefs(extra) {
+    try {
+      const prev = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      const next = Object.assign(prev, {
+        theme: state.theme,
+        font: state.font,
+        fs: state.fs,
+        dlgOnly: state.dlgOnly,
+        showTech: state.showTech,
+        mode: state.mode,
+        reviewer: state.reviewer,
+        doneMap: state.doneMap,
+        notes: state.notes,
+        lastBook: state.bookId,
+        lastEp: state.ep,
+      }, extra || {});
+      localStorage.setItem(LS_KEY, JSON.stringify(next));
+    } catch {}
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.documentElement.setAttribute('data-font', state.font);
+    document.documentElement.style.setProperty('--fs', state.fs + 'px');
+    document.body.classList.toggle('dlg-only', state.dlgOnly);
+    $('fsVal').textContent = state.fs + 'px';
+    $('dlgOnlyChk').checked = state.dlgOnly;
+    $('showTechChk').checked = state.showTech;
+    $('reviewerEdit').value = state.reviewer;
+    document.querySelectorAll('#themeSwatches .swatch').forEach(b => {
+      b.classList.toggle('active', b.dataset.t === state.theme);
+    });
+    document.querySelectorAll('#fontSeg button').forEach(b => {
+      b.classList.toggle('active', b.dataset.f === state.font);
+    });
+  }
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  async function copyText(str, okMsg) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(str);
+        toast(okMsg || '已复制，可直接去微信粘贴');
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) {
+        toast(okMsg || '已复制，可直接去微信粘贴');
+        return true;
+      }
+    } catch {}
+    $('copyFallbackTa').value = str;
+    $('copyFallbackModal').classList.remove('hidden');
+    return false;
+  }
+
+  // ==================== CRYPTO ENGINE ====================
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function deriveAesKey(password, saltBytes, iters) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations: iters, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+  }
+
+  async function decryptEncUrl(url, aesKey) {
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('文件加载失败（HTTP ' + res.status + '）');
+    const buf = new Uint8Array(await res.arrayBuffer());
+    const iv = buf.slice(0, 12);
+    const ct = buf.slice(12);
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+    return JSON.parse(new TextDecoder('utf-8').decode(plainBuf));
+  }
+
+  async function unlockWithPassword(pwd, silent) {
+    const errEl = $('lockErr');
+    errEl.classList.add('hidden');
+    if (!window.crypto || !crypto.subtle) {
+      errEl.textContent = '当前不是 HTTPS 安全链接，浏览器禁止解密功能。请使用 HTTPS 网址打开。';
+      errEl.classList.remove('hidden');
+      return false;
+    }
+    if (!pwd) {
+      if (!silent) {
+        errEl.textContent = '请输入访问口令';
+        errEl.classList.remove('hidden');
+      }
+      return false;
+    }
+    const btn = $('unlockBtn');
+    btn.disabled = true;
+    btn.textContent = '正在验证并解密目录…';
+    try {
+      const kdfRes = await fetch('./data/kdf.json', { cache: 'no-cache' });
+      if (!kdfRes.ok) throw new Error('无法读取加密配置（HTTP ' + kdfRes.status + '）');
+      const kdf = await kdfRes.json();
+      const aesKey = await deriveAesKey(pwd, b64ToBytes(kdf.salt), kdf.iters);
+      const manifest = await decryptEncUrl('./data/manifest.enc', aesKey);
+
+      state.cryptoKey = aesKey;
+      state.passwordPlain = pwd;
+      state.manifest = manifest;
+      if ($('reviewerInput').value.trim()) {
+        state.reviewer = $('reviewerInput').value.trim();
+      }
+      if ($('rememberChk').checked) {
+        savePrefs({ savedPwd: pwd });
+      } else {
+        savePrefs({ savedPwd: '' });
+      }
+
+      enterApp();
+      return true;
+    } catch (e) {
+      if (!silent) {
+        errEl.textContent = (e && e.name === 'OperationError')
+          ? '访问口令不正确，请核对后重试。'
+          : ('解密失败：' + (e.message || '请检查网络连接'));
+        errEl.classList.remove('hidden');
+      }
+      return false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '验证口令并进入审稿';
+    }
+  }
+
+  // ==================== APP LOGIC ====================
+  function curBook() {
+    return state.manifest.books.find(b => b.id === state.bookId) || state.manifest.books[0];
+  }
+
+  function getVisibleEpisodes(book) {
+    let eps = book.episodes;
+    if (state.assignRange && (!state.assignBook || state.assignBook === book.id)) {
+      const [a, b] = state.assignRange;
+      eps = eps.filter(e => e.batch >= a && e.batch <= b);
+    }
+    if (state.batchFilter > 0) {
+      eps = eps.filter(e => e.batch === state.batchFilter);
+    }
+    return eps;
+  }
+
+  function enterApp() {
+    $('lockScreen').classList.add('hidden');
+    $('app').classList.remove('hidden');
+
+    if (state.assignBook) state.bookId = state.assignBook;
+    const book = curBook();
+    const visEps = getVisibleEpisodes(book);
+    if (urlEp && book.episodes.some(e => e.ep === urlEp)) {
+      state.ep = urlEp;
+    } else if (visEps.length && !visEps.some(e => e.ep === state.ep)) {
+      state.ep = visEps[0].ep;
+    }
+
+    // Populate dispatch book select
+    const sel = $('dispBook');
+    sel.innerHTML = state.manifest.books.map(b => `<option value="${b.id}">书${b.num} · ${esc(b.short)}</option>`).join('');
+    sel.value = state.bookId;
+
+    // Default to desktop dual-pane mode if screen wide and mode wasn't explicitly changed
+    if (window.innerWidth >= 920 && !localStorage.getItem(LS_KEY)) {
+      state.mode = 'both';
+    }
+
+    updateModeButtons();
+    renderAssignBar();
+    renderSidebar();
+    updateNotesBadge();
+    loadAndRenderCurrentEpisode();
+  }
+
+  function updateModeButtons() {
+    document.querySelectorAll('#modeSeg button').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === state.mode);
+    });
+  }
+
+  function renderAssignBar() {
+    const bar = $('assignBar');
+    if (state.assignRange || state.assignBook) {
+      const book = curBook();
+      const rangeTxt = state.assignRange
+        ? (state.assignRange[0] === state.assignRange[1] ? `第${state.assignRange[0]}批` : `第${state.assignRange[0]}-${state.assignRange[1]}批`)
+        : '整本';
+      const vis = getVisibleEpisodes(book);
+      const doneCnt = vis.filter(e => state.doneMap[`${book.id}_${e.ep}`]).length;
+      const whoTxt = state.reviewer ? ` · ${state.reviewer}` : '';
+      $('assignBarText').textContent = `当前分工：书${book.num}《${book.short}》${rangeTxt}（已审 ${doneCnt}/${vis.length} 集）${whoTxt}`;
+      bar.classList.remove('hidden');
+    } else {
+      bar.classList.add('hidden');
+    }
+  }
+
+  function renderSidebar() {
+    const book = curBook();
+    // Books
+    $('bookPills').innerHTML = state.manifest.books.map(b => `
+      <button type="button" class="book-pill ${b.id === book.id ? 'active' : ''}" data-bid="${b.id}">
+        <span class="bp-num">书${b.num}</span>
+        <span>${esc(b.short)}</span>
+      </button>
+    `).join('');
+
+    // Batches
+    const bHtml = [`<button type="button" class="batch-pill ${state.batchFilter === 0 ? 'active' : ''}" data-bat="0">${state.assignRange ? '分工范围' : '全部8批'}</button>`];
+    for (const bt of book.batches) {
+      if (state.assignRange && (!state.assignBook || state.assignBook === book.id)) {
+        if (bt.batch < state.assignRange[0] || bt.batch > state.assignRange[1]) continue;
+      }
+      bHtml.push(`<button type="button" class="batch-pill ${state.batchFilter === bt.batch ? 'active' : ''}" data-bat="${bt.batch}">第${bt.batch}批</button>`);
+    }
+    $('batchPills').innerHTML = bHtml.join('');
+
+    renderEpisodeList();
+  }
+
+  function renderEpisodeList() {
+    const book = curBook();
+    const q = ($('epFilter').value || '').trim().toLowerCase();
+    const vis = getVisibleEpisodes(book);
+    const filtered = q ? vis.filter(e => (`ep${e.ep} 第${e.ep}集 ${e.title}`).toLowerCase().includes(q)) : vis;
+
+    const noteCounts = {};
+    for (const n of state.notes) {
+      if (n.bookId === book.id) noteCounts[n.ep] = (noteCounts[n.ep] || 0) + 1;
+    }
+
+    $('epList').innerHTML = filtered.map(e => {
+      const done = !!state.doneMap[`${book.id}_${e.ep}`];
+      const nc = noteCounts[e.ep] || 0;
+      return `
+        <button type="button" class="ep-item ${e.ep === state.ep ? 'active' : ''}" data-ep="${e.ep}">
+          <span class="ep-num">EP${String(e.ep).padStart(2, '0')}</span>
+          <span class="ep-t">${esc(e.title)}</span>
+          <span class="ep-meta-tags">
+            ${nc ? `<span class="ep-note-cnt">${nc}条</span>` : ''}
+            ${done ? `<span class="ep-done-mark">✓</span>` : ''}
+          </span>
+        </button>
+      `;
+    }).join('') || '<div style="padding:20px;text-align:center;color:var(--ink-3);font-size:13px">没有匹配的集数</div>';
+
+    const doneAll = vis.filter(e => state.doneMap[`${book.id}_${e.ep}`]).length;
+    $('progressText').textContent = `已审 ${doneAll} / ${vis.length} 集`;
+    renderAssignBar();
+  }
+
+  async function ensureBatchLoaded(bookId, batchNo) {
+    const ck = `${bookId}_b${batchNo}`;
+    if (state.chunkCache[ck]) return state.chunkCache[ck];
+    const obj = await decryptEncUrl(`./data/${ck}.enc`, state.cryptoKey);
+    state.chunkCache[ck] = obj;
+    return obj;
+  }
+
+  async function loadAndRenderCurrentEpisode() {
+    const book = curBook();
+    const epMeta = book.episodes.find(e => e.ep === state.ep) || book.episodes[0];
+    state.ep = epMeta.ep;
+    savePrefs();
+
+    $('topBookLabel').textContent = `书${book.num} · EP${String(epMeta.ep).padStart(2, '0')}`;
+    updateNavButtons();
+    renderEpisodeList();
+
+    const ck = `${book.id}_b${epMeta.batch}`;
+    if (!state.chunkCache[ck]) {
+      $('paneRight').classList.add('hidden');
+      $('paneLeft').classList.remove('hidden');
+      $('paneLeftInner').innerHTML = `<div class="loading-box"><div class="spinner"></div>正在解密加载 书${book.num} 第${epMeta.batch}批（EP${epMeta.ep}）…</div>`;
+    }
+
+    try {
+      const chunk = await ensureBatchLoaded(book.id, epMeta.batch);
+      const epFull = chunk.episodes.find(e => e.ep === epMeta.ep);
+      const clipRaws = epMeta.clips.map(vn => ({ vn, raw: chunk.clips[String(vn)] || '' }));
+      renderEpisodeContent(book, epFull, clipRaws);
+      $('paneLeft').scrollTop = 0;
+      $('paneRight').scrollTop = 0;
+    } catch (e) {
+      $('paneLeftInner').innerHTML = `<div class="loading-box" style="color:var(--danger)">批次加载失败：${esc(e.message || '网络异常')}<br><button class="nav-btn" style="margin-top:12px" onclick="location.reload()">点击重试</button></div>`;
+    }
+  }
+
+  function updateNavButtons() {
+    const book = curBook();
+    const vis = getVisibleEpisodes(book);
+    const idx = vis.findIndex(e => e.ep === state.ep);
+    $('prevEpBtn').disabled = idx <= 0;
+    $('nextEpBtn').disabled = idx < 0 || idx >= vis.length - 1;
+
+    const isDone = !!state.doneMap[`${book.id}_${state.ep}`];
+    const db = $('doneBtn');
+    db.textContent = isDone ? '✓ 已审完' : '标为已审';
+    db.classList.toggle('done-on', isDone);
+  }
+
+  // ==================== PARSERS & RENDERERS ====================
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function highlightAssets(str, assets) {
+    return esc(str).replace(/@\d+[^\s，。、；：！？（）()【】\[\]“”"'<>｜|]+/g, (tag) => {
+      const k = assets[tag];
+      if (!k) return `<span class="asset-pill asset-c">${tag}</span>`;
+      return `<span class="asset-pill asset-${k}">${tag}</span>`;
+    });
+  }
+
+  function parseScriptScenes(scriptText, epClips) {
+    const lines = (scriptText || '').split('\n');
+    const starts = [];
+    for (let i = 0; i < lines.length; i++) {
+      if (/^(\[S\d+|\[V\d+|【第\s*\d+\s*场|###\s*\[?[SV]\d+)/.test(lines[i].trim())) starts.push(i);
+    }
+    if (!starts.length) {
+      return [{ idx: 0, header: `EP正文`, clip: epClips[0], body: scriptText }];
+    }
+    return starts.map((s0, idx) => {
+      const s1 = idx + 1 < starts.length ? starts[idx + 1] : lines.length;
+      const blk = lines.slice(s0, s1).join('\n').split(/^<<<附注>>>|^---\s*<<<附注>>>/m)[0].trim();
+      const firstLn = blk.split('\n')[0].trim();
+      const rest = blk.split('\n').slice(1).join('\n').trim();
+      return { idx, header: firstLn, clip: epClips[idx] || epClips[0], body: rest };
+    });
+  }
+
+  function renderScriptSceneCard(book, ep, scene, assets) {
+    const lines = scene.body.split('\n');
+    const htmlParts = [];
+    for (const rawLn of lines) {
+      const ln = rawLn.trim();
+      if (!ln) continue;
+      if (ln.startsWith('▲') || ln.startsWith('※')) {
+        htmlParts.push(`<div class="sc-meta-line">${highlightAssets(ln, assets)}</div>`);
+      } else if (ln.startsWith('△')) {
+        htmlParts.push(`<div class="sc-action">${highlightAssets(ln, assets)}</div>`);
+      } else if (ln.startsWith('【音效】') || ln.startsWith('【声音】')) {
+        htmlParts.push(`<div class="sc-sfx">${highlightAssets(ln, assets)}</div>`);
+      } else {
+        const m = ln.match(/^([^：:（(]+)(?:[（(]([^）)]+)[）)])?[：:]\s*([“"].*)$/);
+        if (m) {
+          htmlParts.push(`
+            <div class="dlg-box">
+              <div class="dlg-spk">${esc(m[1].trim())}${m[2] ? ` <span class="dlg-mood">（${esc(m[2])}）</span>` : ''}</div>
+              <div class="dlg-txt">${esc(m[3])}</div>
+            </div>
+          `);
+        } else {
+          htmlParts.push(`<div class="sc-action">${highlightAssets(ln, assets)}</div>`);
+        }
+      }
+    }
+    const anchor = { bookId: book.id, bookShort: book.short, ep: ep.ep, clip: scene.clip, shot: 0, label: `剧本 ${scene.header}` };
+    const relNotes = getNotesFor(book.id, ep.ep, scene.clip, 0);
+    return `
+      <article class="card" id="sc-v${scene.clip}">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-tag">剧本 · V${String(scene.clip).padStart(3, '0')}</span>
+            <div class="card-title">${esc(scene.header)}</div>
+          </div>
+          <button type="button" class="note-trigger ${relNotes.length ? 'has' : ''}" data-note='${esc(JSON.stringify(anchor))}'>
+            ✎ ${relNotes.length ? relNotes.length + '条' : '记意见'}
+          </button>
+        </div>
+        <div class="sc-body">${htmlParts.join('')}</div>
+        ${renderInlineNotes(relNotes)}
+      </article>
+    `;
+  }
+
+  function parseStoryboardClip(vn, raw) {
+    const lines = (raw || '').split('\n');
+    const titleLine = (lines[0] || `视频编号${vn}`).trim();
+    const shotStarts = [];
+    for (let i = 0; i < lines.length; i++) {
+      if (/^镜头\s*\d+/.test(lines[i].trim())) shotStarts.push(i);
+    }
+    const headerLines = shotStarts.length ? lines.slice(1, shotStarts[0]) : lines.slice(1);
+    const headerText = headerLines.join('\n').trim();
+    const shots = shotStarts.map((s0, idx) => {
+      const s1 = idx + 1 < shotStarts.length ? shotStarts[idx + 1] : lines.length;
+      const blk = lines.slice(s0, s1);
+      const hdr = blk[0].trim();
+      let comp = '', light = '', vis = '', aud = '';
+      for (const l of blk.slice(1)) {
+        const s = l.trim();
+        if (s.startsWith('构图与人物站位')) comp = s.replace(/^构图与人物站位[：:]/, '').trim();
+        else if (s.startsWith('光氛围')) light = s.replace(/^光氛围[：:]/, '').trim();
+        else if (s.startsWith('画面描述')) vis = s.replace(/^画面描述[：:]/, '').trim();
+        else if (s.startsWith('人物台词与音效')) aud = s.replace(/^人物台词与音效[：:]/, '').trim();
+      }
+      const dlgMatches = [];
+      const reSay = /现场(画外)?\s*(@\d+[^\s说喊问低：:]+)\s*(说|喊|问)[：:]\s*“([^”]+)”/g;
+      let dm;
+      while ((dm = reSay.exec(aud)) !== null) {
+        dlgMatches.push({ vo: !!dm[1], spk: dm[2], verb: dm[3], text: dm[4] });
+      }
+      return { no: idx + 1, hdr, comp, light, vis, aud, dlgs: dlgMatches };
+    });
+    return { vn, titleLine, headerText, shots };
+  }
+
+  function renderStoryboardClipCard(book, ep, clipObj, assets) {
+    const parsed = parseStoryboardClip(clipObj.vn, clipObj.raw);
+    const clipAnchor = { bookId: book.id, bookShort: book.short, ep: ep.ep, clip: clipObj.vn, shot: 0, label: `分镜 V${String(clipObj.vn).padStart(3, '0')} 整条` };
+    const clipNotes = getNotesFor(book.id, ep.ep, clipObj.vn, 0);
+
+    const shotsHtml = parsed.shots.map(sh => {
+      const shAnchor = { bookId: book.id, bookShort: book.short, ep: ep.ep, clip: clipObj.vn, shot: sh.no, label: `V${String(clipObj.vn).padStart(3, '0')} · 镜${String(sh.no).padStart(2, '0')}` };
+      const shNotes = getNotesFor(book.id, ep.ep, clipObj.vn, sh.no);
+      const dlgHtml = sh.dlgs.map(d => `
+        <div class="dlg-box">
+          <div class="dlg-spk">${d.vo ? '[画外] ' : ''}${highlightAssets(d.spk, assets)}</div>
+          <div class="dlg-txt">“${esc(d.text)}”</div>
+        </div>
+      `).join('');
+
+      const techHtml = state.showTech ? `
+        <div class="shot-tech">
+          ${sh.comp ? `<div><strong>构图：</strong>${highlightAssets(sh.comp, assets)}</div>` : ''}
+          ${sh.light ? `<div><strong>光影：</strong>${highlightAssets(sh.light, assets)}</div>` : ''}
+          ${sh.aud ? `<div><strong>声效：</strong>${highlightAssets(sh.aud, assets)}</div>` : ''}
+        </div>
+      ` : '';
+
+      return `
+        <div class="shot-item ${sh.dlgs.length ? 'has-dlg' : ''}">
+          <span class="shot-dot">${sh.no}</span>
+          <div class="shot-top">
+            <span class="shot-hdr">${esc(sh.hdr)}</span>
+            <button type="button" class="note-trigger ${shNotes.length ? 'has' : ''}" data-note='${esc(JSON.stringify(shAnchor))}'>
+              ${shNotes.length ? shNotes.length + '条' : '+ 批注'}
+            </button>
+          </div>
+          ${dlgHtml}
+          <div class="shot-vis">${highlightAssets(sh.vis, assets)}</div>
+          ${techHtml}
+          ${renderInlineNotes(shNotes)}
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <article class="card" id="sb-v${clipObj.vn}">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-tag">分镜 · V${String(clipObj.vn).padStart(3, '0')}</span>
+            <div class="card-title">${esc(parsed.titleLine)}</div>
+          </div>
+          <button type="button" class="note-trigger ${clipNotes.length ? 'has' : ''}" data-note='${esc(JSON.stringify(clipAnchor))}'>
+            ✎ ${clipNotes.length ? clipNotes.length + '条' : '整条批注'}
+          </button>
+        </div>
+        <button type="button" class="clip-summary-toggle" data-toggle-hdr="hdr-${clipObj.vn}">
+          <span>起始状态 · 资产与音色绑定</span>
+          <span>展开 ▾</span>
+        </button>
+        <div id="hdr-${clipObj.vn}" class="clip-hdr-detail hidden">${highlightAssets(parsed.headerText, assets)}</div>
+        ${shotsHtml}
+        ${renderInlineNotes(clipNotes)}
+      </article>
+    `;
+  }
+
+  function getNotesFor(bookId, ep, clip, shot) {
+    return state.notes.filter(n => n.bookId === bookId && n.ep === ep && n.clip === clip && n.shot === shot);
+  }
+
+  function renderInlineNotes(list) {
+    if (!list.length) return '';
+    return `<div class="inline-notes">${list.map(n => `
+      <div class="inline-note">
+        <span><strong>[${esc(n.tag)}]</strong> ${esc(n.text)}</span>
+        <button type="button" data-del-note="${n.id}" title="删除">✕</button>
+      </div>
+    `).join('')}</div>`;
+  }
+
+  function renderEpisodeContent(book, epFull, clipRaws) {
+    const assets = book.assets || {};
+    const scenes = parseScriptScenes(epFull.script, epFull.clips);
+    const isDesktop = window.innerWidth >= 920;
+
+    const bannerHtml = `
+      <div class="ep-banner">
+        <div class="ep-kicker">
+          <span>书${book.num}《${esc(book.short)}》</span>
+          <span>·</span>
+          <span>第${epFull.batch}批</span>
+          <span>·</span>
+          <span>EP${String(epFull.ep).padStart(2, '0')}</span>
+        </div>
+        <h1 class="ep-h1">${esc(epFull.title)}</h1>
+        <div class="ep-clips-row">
+          ${epFull.clips.map(vn => `<button type="button" class="clip-jump" data-jump-v="${vn}">跳至 V${String(vn).padStart(3, '0')}</button>`).join('')}
+        </div>
+      </div>
+    `;
+
+    const leftPane = $('paneLeft');
+    const rightPane = $('paneRight');
+    const leftIn = $('paneLeftInner');
+    const rightIn = $('paneRightInner');
+
+    if (state.mode === 'sc') {
+      rightPane.classList.add('hidden');
+      leftPane.classList.remove('hidden');
+      leftIn.innerHTML = bannerHtml + scenes.map(s => renderScriptSceneCard(book, epFull, s, assets)).join('');
+    } else if (state.mode === 'sb') {
+      rightPane.classList.add('hidden');
+      leftPane.classList.remove('hidden');
+      leftIn.innerHTML = bannerHtml + clipRaws.map(c => renderStoryboardClipCard(book, epFull, c, assets)).join('');
+    } else {
+      // 'both' -> side-by-side on desktop (>=920px), vertical scene-paired on mobile!
+      if (isDesktop) {
+        leftPane.classList.remove('hidden');
+        rightPane.classList.remove('hidden');
+        leftIn.innerHTML = bannerHtml + scenes.map(s => renderScriptSceneCard(book, epFull, s, assets)).join('');
+        rightIn.innerHTML = `<div class="ep-banner"><div class="ep-kicker">对应分镜（共 ${clipRaws.length} 条 · ${clipRaws.length * 30}秒）</div><h1 class="ep-h1">V${String(epFull.clips[0]).padStart(3, '0')} – V${String(epFull.clips[epFull.clips.length - 1]).padStart(3, '0')}</h1></div>`
+          + clipRaws.map(c => renderStoryboardClipCard(book, epFull, c, assets)).join('');
+      } else {
+        rightPane.classList.add('hidden');
+        leftPane.classList.remove('hidden');
+        const paired = clipRaws.map((c, i) => {
+          const sc = scenes[i];
+          return `
+            <div class="cmp-label">第 ${i + 1} 场对照 · V${String(c.vn).padStart(3, '0')}</div>
+            ${sc ? renderScriptSceneCard(book, epFull, sc, assets) : ''}
+            ${renderStoryboardClipCard(book, epFull, c, assets)}
+          `;
+        }).join('');
+        leftIn.innerHTML = bannerHtml + paired;
+      }
+    }
+  }
+
+  // ==================== NOTES & DISPATCH ====================
+  function updateNotesBadge() {
+    const b = $('notesBadge');
+    const n = state.notes.length;
+    b.textContent = n > 99 ? '99+' : String(n);
+    b.classList.toggle('hidden', n === 0);
+  }
+
+  function openNoteModal(anchor) {
+    state.pendingNote = anchor;
+    $('noteAnchorLabel').textContent = `定位：书${anchor.bookId.slice(1)}《${anchor.bookShort}》· EP${String(anchor.ep).padStart(2, '0')} · ${anchor.label}`;
+    $('noteTextarea').value = '';
+    $('noteModal').classList.remove('hidden');
+    setTimeout(() => $('noteTextarea').focus(), 100);
+  }
+
+  function formatNotesForWechat() {
+    const who = state.reviewer || '未署名审稿人';
+    const now = new Date();
+    const dt = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const lines = [`【分镜审稿意见汇总｜审稿人：${who}｜${dt}】`];
+    if (!state.notes.length) {
+      lines.push('（当前暂无批注意见）');
+      return lines.join('\n');
+    }
+    const grouped = {};
+    for (const n of state.notes) {
+      const k = `${n.bookId}《${n.bookShort}》`;
+      (grouped[k] = grouped[k] || []).push(n);
+    }
+    for (const [k, arr] of Object.entries(grouped)) {
+      lines.push('');
+      lines.push(`■ ${k}（共 ${arr.length} 条）`);
+      arr.sort((a, b) => (a.ep - b.ep) || (a.clip - b.clip) || (a.shot - b.shot));
+      for (const n of arr) {
+        const loc = n.shot > 0
+          ? `[${n.bookId}·EP${String(n.ep).padStart(2, '0')}·V${String(n.clip).padStart(3, '0')}·镜${String(n.shot).padStart(2, '0')}]`
+          : `[${n.bookId}·EP${String(n.ep).padStart(2, '0')}·V${String(n.clip).padStart(3, '0')}]`;
+        lines.push(`- ${loc}（${n.tag}）：${n.text}`);
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function renderNotesDrawer() {
+    $('notesListTitle').textContent = `审稿意见箱（共 ${state.notes.length} 条）`;
+    const body = $('notesListBody');
+    if (!state.notes.length) {
+      body.innerHTML = '<div style="padding:28px 10px;text-align:center;color:var(--ink-3);font-size:13.5px">还没有记意见。点任意场次或镜头右上角的「+ 批注」即可记录！</div>';
+      return;
+    }
+    body.innerHTML = state.notes.slice().reverse().map(n => {
+      const loc = `${n.bookId}《${n.bookShort}》EP${String(n.ep).padStart(2, '0')} · V${String(n.clip).padStart(3, '0')}${n.shot ? ' · 镜' + String(n.shot).padStart(2, '0') : ''}`;
+      return `
+        <div class="note-card">
+          <div class="note-card-top">
+            <span style="cursor:pointer" data-goto-note="${n.bookId}|${n.ep}">${esc(loc)} · [${esc(n.tag)}]</span>
+            <button type="button" class="link-btn" style="color:var(--danger);padding:0" data-del-note="${n.id}">删除</button>
+          </div>
+          <div class="note-card-txt">${esc(n.text)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function buildDispatchText() {
+    const bid = $('dispBook').value || state.bookId;
+    const book = state.manifest.books.find(b => b.id === bid) || curBook();
+    const bat = $('dispBatch').value || 'all';
+    const who = $('dispWho').value.trim();
+    const incPwd = $('dispIncPwd').checked;
+    const base = location.origin + location.pathname;
+    const qs = new URLSearchParams();
+    qs.set('b', book.id);
+    if (bat !== 'all') qs.set('bat', bat);
+    if (who) qs.set('by', who);
+    const link = `${base}?${qs.toString()}`;
+    const batLabel = $('dispBatch').options[$('dispBatch').selectedIndex].text;
+    const lines = [
+      `【审稿分工邀请】${who ? who + ' 你好，麻烦帮忙审一下这部分：' : '麻烦帮忙一起审一下这部分分镜/剧本：'}`,
+      `• 负责范围：书${book.num}《${book.short}》— ${batLabel}`,
+      `• 手机直达链接：${link}`,
+    ];
+    if (incPwd && state.passwordPlain) lines.push(`• 访问口令：${state.passwordPlain}`);
+    lines.push('• 使用方法：微信点开 → 输口令 → 顶部可切换「分镜/剧本/对照」→ 有问题点镜头旁「+ 批注」→ 审完点右上角对话框「一键复制发微信」发回给我即可！');
+    return lines.join('\n');
+  }
+
+  function buildAllBooksDispatchTable() {
+    const base = location.origin + location.pathname;
+    const incPwd = $('dispIncPwd').checked;
+    const lines = ['【四本书手机审稿总分工链接】'];
+    if (incPwd && state.passwordPlain) lines.push(`统一访问口令：${state.passwordPlain}`);
+    lines.push('');
+    for (const b of state.manifest.books) {
+      lines.push(`■ 书${b.num}《${b.short}》（117集 / 244条）`);
+      lines.push(`  整本直达：${base}?b=${b.id}`);
+      lines.push(`  第1-2批（EP01-27）：${base}?b=${b.id}&bat=1-2`);
+      lines.push(`  第3-4批（EP28-57）：${base}?b=${b.id}&bat=3-4`);
+      lines.push(`  第5-6批（EP58-87）：${base}?b=${b.id}&bat=5-6`);
+      lines.push(`  第7-8批（EP88-117）：${base}?b=${b.id}&bat=7-8`);
+      lines.push('');
+    }
+    return lines.join('\n');
+  }
+
+  // ==================== EVENT WIRING ====================
+  function openDrawer() {
+    $('sidebar').classList.add('open');
+    $('drawerMask').classList.remove('hidden');
+    $('closeDrawerBtn').style.display = 'inline-block';
+  }
+  function closeDrawer() {
+    $('sidebar').classList.remove('open');
+    $('drawerMask').classList.add('hidden');
+  }
+
+  $('togglePwdBtn').addEventListener('click', () => {
+    const inp = $('pwdInput');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+  $('unlockBtn').addEventListener('click', () => unlockWithPassword($('pwdInput').value.trim(), false));
+  $('pwdInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') unlockWithPassword($('pwdInput').value.trim(), false);
+  });
+
+  $('menuBtn').addEventListener('click', () => {
+    if (window.innerWidth < 920) {
+      openDrawer();
+    } else {
+      $('sidebar').classList.toggle('hidden');
+    }
+  });
+  $('drawerMask').addEventListener('click', closeDrawer);
+  $('closeDrawerBtn').addEventListener('click', closeDrawer);
+
+  $('modeSeg').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    state.mode = btn.dataset.mode;
+    updateModeButtons();
+    savePrefs();
+    loadAndRenderCurrentEpisode();
+  });
+
+  $('bookPills').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-bid]');
+    if (!btn) return;
+    state.bookId = btn.dataset.bid;
+    state.batchFilter = 0;
+    const vis = getVisibleEpisodes(curBook());
+    state.ep = vis.length ? vis[0].ep : 1;
+    renderSidebar();
+    loadAndRenderCurrentEpisode();
+  });
+
+  $('batchPills').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-bat]');
+    if (!btn) return;
+    state.batchFilter = parseInt(btn.dataset.bat, 10) || 0;
+    const vis = getVisibleEpisodes(curBook());
+    if (vis.length && !vis.some(x => x.ep === state.ep)) state.ep = vis[0].ep;
+    renderSidebar();
+    loadAndRenderCurrentEpisode();
+  });
+
+  $('epFilter').addEventListener('input', renderEpisodeList);
+
+  $('epList').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-ep]');
+    if (!btn) return;
+    state.ep = parseInt(btn.dataset.ep, 10);
+    closeDrawer();
+    loadAndRenderCurrentEpisode();
+  });
+
+  $('prevEpBtn').addEventListener('click', () => {
+    const vis = getVisibleEpisodes(curBook());
+    const idx = vis.findIndex(e => e.ep === state.ep);
+    if (idx > 0) { state.ep = vis[idx - 1].ep; loadAndRenderCurrentEpisode(); }
+  });
+  $('nextEpBtn').addEventListener('click', () => {
+    const vis = getVisibleEpisodes(curBook());
+    const idx = vis.findIndex(e => e.ep === state.ep);
+    if (idx >= 0 && idx < vis.length - 1) { state.ep = vis[idx + 1].ep; loadAndRenderCurrentEpisode(); }
+  });
+
+  $('doneBtn').addEventListener('click', () => {
+    const k = `${state.bookId}_${state.ep}`;
+    state.doneMap[k] = !state.doneMap[k];
+    savePrefs();
+    updateNavButtons();
+    renderEpisodeList();
+    toast(state.doneMap[k] ? `已标记 EP${state.ep} 为已审 ✓` : `已取消 EP${state.ep} 已审标记`);
+  });
+
+  $('quickNoteBtn').addEventListener('click', () => {
+    const book = curBook();
+    const epMeta = book.episodes.find(e => e.ep === state.ep);
+    openNoteModal({
+      bookId: book.id, bookShort: book.short, ep: epMeta.ep,
+      clip: epMeta.clips[0], shot: 0, label: `整集意见`,
+    });
+  });
+
+  $('clearAssignBtn').addEventListener('click', () => {
+    state.assignRange = null;
+    state.assignBook = '';
+    state.batchFilter = 0;
+    renderAssignBar();
+    renderSidebar();
+    updateNavButtons();
+    toast('已切换为全书自由浏览');
+  });
+
+  $('logoutBtn').addEventListener('click', () => {
+    savePrefs({ savedPwd: '' });
+    location.reload();
+  });
+
+  // Delegated clicks inside panes (toggle header, jump clip, add note, delete note)
+  $('panes').addEventListener('click', (e) => {
+    const th = e.target.closest('[data-toggle-hdr]');
+    if (th) {
+      const target = $(th.dataset.toggleHdr);
+      if (target) {
+        const isHid = target.classList.toggle('hidden');
+        th.lastElementChild.textContent = isHid ? '展开 ▾' : '收起 ▴';
+      }
+      return;
+    }
+    const jp = e.target.closest('[data-jump-v]');
+    if (jp) {
+      const vn = jp.dataset.jumpV;
+      const el = $(state.mode === 'sc' ? `sc-v${vn}` : `sb-v${vn}`) || $(`sc-v${vn}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const nb = e.target.closest('[data-note]');
+    if (nb) {
+      try { openNoteModal(JSON.parse(nb.dataset.note)); } catch {}
+      return;
+    }
+    const dn = e.target.closest('[data-del-note]');
+    if (dn) {
+      const nid = dn.dataset.delNote;
+      state.notes = state.notes.filter(x => x.id !== nid);
+      savePrefs();
+      updateNotesBadge();
+      loadAndRenderCurrentEpisode();
+      toast('已删除该条意见');
+    }
+  });
+
+  // AA Modal
+  $('aaBtn').addEventListener('click', () => $('aaModal').classList.remove('hidden'));
+  $('fsDown').addEventListener('click', () => { state.fs = Math.max(14, state.fs - 1); applyTheme(); savePrefs(); });
+  $('fsUp').addEventListener('click', () => { state.fs = Math.min(28, state.fs + 1); applyTheme(); savePrefs(); });
+  $('themeSwatches').addEventListener('click', (e) => {
+    const s = e.target.closest('[data-t]');
+    if (!s) return;
+    state.theme = s.dataset.t; applyTheme(); savePrefs();
+  });
+  $('fontSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]');
+    if (!b) return;
+    state.font = b.dataset.f; applyTheme(); savePrefs();
+  });
+  $('dlgOnlyChk').addEventListener('change', (e) => { state.dlgOnly = e.target.checked; applyTheme(); savePrefs(); });
+  $('showTechChk').addEventListener('change', (e) => { state.showTech = e.target.checked; savePrefs(); loadAndRenderCurrentEpisode(); });
+  $('reviewerEdit').addEventListener('change', (e) => { state.reviewer = e.target.value.trim(); savePrefs(); renderAssignBar(); });
+
+  // Issue tags & Save note
+  $('issueTagGrid').addEventListener('click', (e) => {
+    const c = e.target.closest('.tag-chip');
+    if (!c) return;
+    document.querySelectorAll('#issueTagGrid .tag-chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+  });
+  $('saveNoteBtn').addEventListener('click', () => {
+    const txt = $('noteTextarea').value.trim();
+    if (!txt) { toast('请先输入意见内容'); return; }
+    const activeTag = document.querySelector('#issueTagGrid .tag-chip.active');
+    const a = state.pendingNote;
+    state.notes.push({
+      id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      bookId: a.bookId,
+      bookShort: a.bookShort,
+      ep: a.ep,
+      clip: a.clip,
+      shot: a.shot,
+      tag: activeTag ? activeTag.dataset.tag : '其他建议',
+      text: txt,
+      who: state.reviewer || '',
+      ts: Date.now(),
+    });
+    savePrefs();
+    updateNotesBadge();
+    $('noteModal').classList.add('hidden');
+    loadAndRenderCurrentEpisode();
+    toast('已记录意见 ✓');
+  });
+
+  // Notes Drawer
+  $('notesBtn').addEventListener('click', () => {
+    renderNotesDrawer();
+    $('notesListModal').classList.remove('hidden');
+  });
+  $('notesListBody').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del-note]');
+    if (del) {
+      state.notes = state.notes.filter(x => x.id !== del.dataset.delNote);
+      savePrefs(); updateNotesBadge(); renderNotesDrawer(); loadAndRenderCurrentEpisode();
+      return;
+    }
+    const gt = e.target.closest('[data-goto-note]');
+    if (gt) {
+      const [bid, ep] = gt.dataset.gotoNote.split('|');
+      state.bookId = bid; state.ep = parseInt(ep, 10);
+      $('notesListModal').classList.add('hidden');
+      renderSidebar(); loadAndRenderCurrentEpisode();
+    }
+  });
+  $('copyAllNotesBtn').addEventListener('click', () => copyText(formatNotesForWechat(), '全部意见已复制，快去微信粘贴发送吧！'));
+  $('downloadNotesBtn').addEventListener('click', () => {
+    const blob = new Blob([formatNotesForWechat()], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `审稿意见_${state.reviewer || '汇总'}.txt`;
+    a.click();
+  });
+  $('clearNotesBtn').addEventListener('click', () => {
+    if (!state.notes.length) return;
+    if (confirm('确定清空本机保存的所有审稿意见吗？建议先点上方「一键复制发微信」备份。')) {
+      state.notes = []; savePrefs(); updateNotesBadge(); renderNotesDrawer(); loadAndRenderCurrentEpisode();
+    }
+  });
+
+  // Dispatch Modal
+  function refreshDispatchPreview() { $('dispatchPreview').textContent = buildDispatchText(); }
+  $('dispatchBtn').addEventListener('click', () => {
+    $('dispBook').value = state.bookId;
+    refreshDispatchPreview();
+    $('dispatchModal').classList.remove('hidden');
+  });
+  ['dispBook', 'dispBatch', 'dispWho', 'dispIncPwd'].forEach(id => {
+    $(id).addEventListener('input', refreshDispatchPreview);
+    $(id).addEventListener('change', refreshDispatchPreview);
+  });
+  $('copyDispatchBtn').addEventListener('click', () => copyText($('dispatchPreview').textContent, '派单链接与文案已复制！'));
+  $('copyAllBooksDispBtn').addEventListener('click', () => {
+    const tbl = buildAllBooksDispatchTable();
+    $('dispatchPreview').textContent = tbl;
+    copyText(tbl, '四书全部分工总表已复制！');
+  });
+
+  // Modal close handlers
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => $(btn.dataset.close).classList.add('hidden'));
+  });
+  document.querySelectorAll('.modal-mask').forEach(mask => {
+    mask.addEventListener('click', (e) => {
+      if (e.target === mask) mask.classList.add('hidden');
+    });
+  });
+
+  // Responsive re-render on orientation / desktop resize
+  let lastDesktop = window.innerWidth >= 920;
+  window.addEventListener('resize', () => {
+    const nowDesktop = window.innerWidth >= 920;
+    if (nowDesktop !== lastDesktop) {
+      lastDesktop = nowDesktop;
+      if (state.manifest) loadAndRenderCurrentEpisode();
+    }
+  });
+
+  // ==================== BOOT ====================
+  const saved = loadPrefs();
+  applyTheme();
+  if (urlWho) $('reviewerInput').value = urlWho;
+  else if (state.reviewer) $('reviewerInput').value = state.reviewer;
+
+  if (state.assignBook || state.assignRange) {
+    const bTxt = state.assignBook ? `书${state.assignBook.slice(1)}` : '全四书';
+    const rTxt = state.assignRange
+      ? (state.assignRange[0] === state.assignRange[1] ? `第${state.assignRange[0]}批` : `第${state.assignRange[0]}-${state.assignRange[1]}批`)
+      : '整本';
+    const wTxt = urlWho ? ` · 审稿人：${urlWho}` : '';
+    $('lockAssignPill').textContent = `已识别分工直达链接：${bTxt} ${rTxt}${wTxt}`;
+    $('lockAssignPill').classList.remove('hidden');
+  }
+
+  if (saved.savedPwd) {
+    $('pwdInput').value = saved.savedPwd;
+    unlockWithPassword(saved.savedPwd, true);
+  }
+})();
+</script>
+</body>
+</html>
