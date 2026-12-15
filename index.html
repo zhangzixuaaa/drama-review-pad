@@ -557,10 +557,66 @@ svg { display: block; flex-shrink: 0; }
 .dlg-box {
   margin: 9px 0; padding: 8px 12px; border-left: 3px solid var(--dlg-rule);
   background: var(--dlg-bg); border-radius: 0 10px 10px 0;
+  transition: background .15s, border-color .15s, box-shadow .18s;
 }
-.dlg-spk { font-family: var(--font-sans); font-size: calc(var(--fs) * 0.82); font-weight: 700; color: var(--accent); }
+.dlg-box.clickable { cursor: pointer; position: relative; }
+.dlg-box.clickable:hover {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(154, 74, 40, 0.22);
+}
+.dlg-box.clickable:active { transform: scale(0.996); }
+.dlg-box.has-note {
+  border-left-width: 4px;
+  border-left-color: #D97706;
+  background: var(--warn-bg);
+  box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.28);
+}
+.dlg-box.dlg-flash {
+  animation: dlgPulse 1.45s ease;
+}
+@keyframes dlgPulse {
+  0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.55); }
+  30% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0.22); }
+  100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+}
+.dlg-head-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.dlg-spk { font-family: var(--font-sans); font-size: calc(var(--fs) * 0.82); font-weight: 700; color: var(--accent); min-width: 0; }
 .dlg-mood { font-family: var(--font-sans); font-size: calc(var(--fs) * 0.78); color: var(--ink-2); font-weight: 400; }
+.dlg-note-hint {
+  flex: 0 0 auto; font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+  padding: 2px 7px; border-radius: 99px; color: var(--ink-3);
+  background: rgba(128, 128, 128, 0.08); opacity: 0.65; transition: opacity .15s, background .15s, color .15s;
+}
+.dlg-box.clickable:hover .dlg-note-hint { opacity: 1; background: var(--surface); color: var(--accent); }
+.dlg-note-hint.has {
+  opacity: 1; background: #D97706; color: #fff;
+}
 .dlg-txt { font-weight: 600; color: var(--ink); margin-top: 2px; }
+.ep-tip-bar {
+  margin-top: 8px; font-family: var(--font-sans); font-size: 12px; color: var(--ink-3);
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 8px; background: var(--surface-2);
+}
+.note-quote-box {
+  background: var(--dlg-bg); border-left: 3px solid var(--dlg-rule);
+  border-radius: 0 10px 10px 0; padding: 8px 11px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.note-quote-txt { font-size: 13.5px; line-height: 1.55; color: var(--ink); font-weight: 600; word-break: break-word; }
+.note-quote-spk { font-size: 12px; font-weight: 700; color: var(--accent); margin-right: 4px; }
+.note-quote-fill {
+  align-self: flex-start; border: 1px solid var(--line-strong); background: var(--surface);
+  color: var(--accent); border-radius: 7px; padding: 3px 9px; font-size: 11.5px; font-weight: 600;
+  cursor: pointer;
+}
+.note-quote-fill:hover { border-color: var(--accent); background: var(--accent-soft); }
+.note-card-quote {
+  font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+  background: var(--dlg-bg); border-left: 2.5px solid var(--dlg-rule);
+  padding: 5px 8px; border-radius: 0 6px 6px 0; margin: 4px 0 6px;
+}
 body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.dlg-only .shot-tech { display: none; }
 
 /* Storyboard Header Details & Shots */
@@ -609,10 +665,17 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   border-radius: 8px; padding: 6px 10px; font-size: 12.5px; line-height: 1.5;
   display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
 }
-.inline-note button {
-  border: none; background: transparent; color: inherit; opacity: .7;
-  font-size: 12px; cursor: pointer; padding: 0 2px;
+.dlg-box .inline-notes { margin-top: 7px; }
+.dlg-box .inline-note {
+  background: var(--surface); border: 1px solid rgba(217, 119, 6, 0.35);
+  padding: 5px 9px; font-size: 12px;
 }
+.inline-note-acts { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; }
+.inline-note button {
+  border: none; background: transparent; color: inherit; opacity: .78;
+  font-size: 12px; cursor: pointer; padding: 0 3px; font-weight: 600;
+}
+.inline-note button:hover { opacity: 1; text-decoration: underline; }
 
 /* Stacked Compare Mode Section Divider */
 .cmp-label {
@@ -883,6 +946,10 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       <button class="close-x" data-close="noteModal" type="button">×</button>
     </div>
     <div id="noteAnchorLabel" style="font-size:13px;font-weight:700;color:var(--accent)"></div>
+    <div id="noteQuoteBox" class="note-quote-box hidden">
+      <div class="note-quote-txt" id="noteQuoteText"></div>
+      <button type="button" id="fillQuoteBtn" class="note-quote-fill">填入原台词方便改写</button>
+    </div>
     <div class="tag-grid" id="issueTagGrid">
       <button type="button" class="tag-chip active" data-tag="画面穿帮">画面穿帮</button>
       <button type="button" class="tag-chip" data-tag="台词别扭">台词别扭</button>
@@ -894,6 +961,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     </div>
     <textarea id="noteTextarea" class="ta" placeholder="写下具体问题或修改建议（例如：这里转身说话看不到嘴，建议先说完再转身）"></textarea>
     <div class="row-btns">
+      <button id="delEditingNoteBtn" class="btn-sec hidden" style="flex:0 0 auto;padding:0 14px;color:var(--danger);border-color:rgba(220,38,38,.35)" type="button">删除</button>
       <button class="btn-sec" data-close="noteModal" type="button">取消</button>
       <button id="saveNoteBtn" class="btn-acc" type="button">保存意见</button>
     </div>
@@ -1471,7 +1539,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
 
   // ==================== PARSERS & RENDERERS ====================
   function esc(s) {
-    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function highlightAssets(str, assets) {
@@ -1659,6 +1727,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   function renderScriptSceneCard(book, ep, scene, assets) {
     const lines = scene.body.split('\n');
     const htmlParts = [];
+    let dlgIdx = 0;
     for (const rawLn of lines) {
       const ln = rawLn.trim();
       if (!ln) continue;
@@ -1671,10 +1740,27 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       } else {
         const m = ln.match(/^([^：:（(]+)(?:[（(]([^）)]+)[）)])?[：:]\s*([“"].*)$/);
         if (m) {
+          dlgIdx += 1;
+          const spk = m[1].trim();
+          const mood = (m[2] || '').trim();
+          const quoteRaw = m[3].trim();
+          const quoteClean = quoteRaw.replace(/^[“"]|[”"]$/g, '');
+          const dlgKey = `sc:${scene.clip}:${dlgIdx}`;
+          const dlgDomId = `dlg-sc-${scene.clip}-${dlgIdx}`;
+          const dlgNotes = getDlgNotes(book.id, ep.ep, dlgKey);
+          const dlgAnchor = {
+            bookId: book.id, bookShort: book.short, ep: ep.ep, clip: scene.clip, shot: 0,
+            dlgKey, dlgDomId, dlgSpk: spk, dlgQuote: quoteClean,
+            label: `剧本 V${String(scene.clip).padStart(3, '0')} · 第${dlgIdx}句台词（${spk}）`
+          };
           htmlParts.push(`
-            <div class="dlg-box">
-              <div class="dlg-spk">${esc(m[1].trim())}${m[2] ? ` <span class="dlg-mood">（${esc(m[2])}）</span>` : ''}</div>
-              <div class="dlg-txt">${esc(m[3])}</div>
+            <div class="dlg-box clickable ${dlgNotes.length ? 'has-note' : ''}" id="${dlgDomId}" data-note='${esc(JSON.stringify(dlgAnchor))}' title="点击这句台词即可登记意见与标注">
+              <div class="dlg-head-row">
+                <div class="dlg-spk">${esc(spk)}${mood ? ` <span class="dlg-mood">（${esc(mood)}）</span>` : ''}</div>
+                <span class="dlg-note-hint ${dlgNotes.length ? 'has' : ''}">${dlgNotes.length ? '✎ ' + dlgNotes.length + '条批注' : '✎ 批注'}</span>
+              </div>
+              <div class="dlg-txt">${esc(quoteRaw)}</div>
+              ${renderInlineNotes(dlgNotes)}
             </div>
           `);
         } else {
@@ -1741,12 +1827,27 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const shotsHtml = parsed.shots.map(sh => {
       const shAnchor = { bookId: book.id, bookShort: book.short, ep: ep.ep, clip: clipObj.vn, shot: sh.no, label: `V${String(clipObj.vn).padStart(3, '0')} · 镜${String(sh.no).padStart(2, '0')}` };
       const shNotes = getNotesFor(book.id, ep.ep, clipObj.vn, sh.no);
-      const dlgHtml = sh.dlgs.map(d => `
-        <div class="dlg-box">
-          <div class="dlg-spk">${d.vo ? '[画外] ' : ''}${highlightAssets(d.spk, assets)}</div>
+      const dlgHtml = sh.dlgs.map((d, dIdx) => {
+        const dlgKey = `sb:${clipObj.vn}:${sh.no}:${dIdx + 1}`;
+        const dlgDomId = `dlg-sb-${clipObj.vn}-${sh.no}-${dIdx + 1}`;
+        const dlgNotes = getDlgNotes(book.id, ep.ep, dlgKey);
+        const spkLabel = (d.vo ? '[画外] ' : '') + d.spk;
+        const dlgAnchor = {
+          bookId: book.id, bookShort: book.short, ep: ep.ep, clip: clipObj.vn, shot: sh.no,
+          dlgKey, dlgDomId, dlgSpk: spkLabel, dlgQuote: d.text,
+          label: `分镜 V${String(clipObj.vn).padStart(3, '0')} · 镜${String(sh.no).padStart(2, '0')} 台词`
+        };
+        return `
+        <div class="dlg-box clickable ${dlgNotes.length ? 'has-note' : ''}" id="${dlgDomId}" data-note='${esc(JSON.stringify(dlgAnchor))}' title="点击这句台词即可登记意见与标注">
+          <div class="dlg-head-row">
+            <div class="dlg-spk">${d.vo ? '[画外] ' : ''}${highlightAssets(d.spk, assets)}</div>
+            <span class="dlg-note-hint ${dlgNotes.length ? 'has' : ''}">${dlgNotes.length ? '✎ ' + dlgNotes.length + '条批注' : '✎ 批注'}</span>
+          </div>
           <div class="dlg-txt">“${esc(d.text)}”</div>
+          ${renderInlineNotes(dlgNotes)}
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       const techHtml = state.showTech ? `
         <div class="shot-tech">
@@ -1797,7 +1898,11 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   }
 
   function getNotesFor(bookId, ep, clip, shot) {
-    return state.notes.filter(n => n.bookId === bookId && n.ep === ep && n.clip === clip && n.shot === shot);
+    return state.notes.filter(n => n.bookId === bookId && n.ep === ep && n.clip === clip && n.shot === shot && !n.dlgKey);
+  }
+
+  function getDlgNotes(bookId, ep, dlgKey) {
+    return state.notes.filter(n => n.bookId === bookId && n.ep === ep && n.dlgKey === dlgKey);
   }
 
   function renderInlineNotes(list) {
@@ -1805,7 +1910,10 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     return `<div class="inline-notes">${list.map(n => `
       <div class="inline-note">
         <span><strong>[${esc(n.tag)}]</strong> ${esc(n.text)}</span>
-        <button type="button" data-del-note="${n.id}" title="删除">✕</button>
+        <span class="inline-note-acts">
+          <button type="button" data-edit-note="${n.id}" title="编辑">改</button>
+          <button type="button" data-del-note="${n.id}" title="删除">✕</button>
+        </span>
       </div>
     `).join('')}</div>`;
   }
@@ -1984,6 +2092,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         <div class="ep-clips-row">
           ${epFull.clips.map(vn => `<button type="button" class="clip-jump" data-jump-v="${vn}">跳至 V${String(vn).padStart(3, '0')}</button>`).join('')}
         </div>
+        <div class="ep-tip-bar">💡 点击任意台词可直接登记意见并高亮标注 · 点 @资产 看实拍图</div>
       </div>
       ${isWideTri ? '' : '<div id="epAssetsStripWrap"></div>'}
     `;
@@ -2040,21 +2149,38 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   }
 
   const STORY_TAGS = ['画面穿帮', '台词别扭', '动作太密', '人物/服装错', '剧情不连贯', '合规风险', '其他建议'];
+  const DLG_TAGS = ['改台词内容', '台词太啰嗦', '语气/人设不对', '称呼/逻辑有误', '删掉这句', '合规/敏感词', '与分镜对不上', '其他建议'];
   const ASSET_TAGS = ['脸部/颜值调整', '年龄气质不符', '服装/颜色不对', '场景光影太暗', '空间结构穿帮', '其他重画意见'];
 
-  function openNoteModal(anchor) {
+  function openNoteModal(anchor, existingNote) {
     state.pendingNote = anchor;
+    state.editingNoteId = existingNote ? existingNote.id : null;
     const isAsset = !!anchor.assetTag;
-    const tags = isAsset ? ASSET_TAGS : STORY_TAGS;
-    $('issueTagGrid').innerHTML = tags.map((t, i) => `<button type="button" class="tag-chip ${i === 0 ? 'active' : ''}" data-tag="${t}">${t}</button>`).join('');
-    $('noteModalTitle').textContent = isAsset ? '标记资产重画 / 修改意见' : '添加审稿意见';
+    const isDlg = !!anchor.dlgKey;
+    const tags = isAsset ? ASSET_TAGS : (isDlg ? DLG_TAGS : STORY_TAGS);
+    const activeTag = existingNote && tags.includes(existingNote.tag) ? existingNote.tag : tags[0];
+    $('issueTagGrid').innerHTML = tags.map(t => `<button type="button" class="tag-chip ${t === activeTag ? 'active' : ''}" data-tag="${t}">${t}</button>`).join('');
+    $('noteModalTitle').textContent = existingNote
+      ? (isDlg ? '修改台词标注意见' : '编辑审稿意见')
+      : (isAsset ? '标记资产重画 / 修改意见' : (isDlg ? '台词批注 · 登记修改意见' : '添加审稿意见'));
     $('noteAnchorLabel').textContent = isAsset
       ? `定位：书${anchor.bookId.slice(1)}《${anchor.bookShort}》· ${CAT_LABELS[anchor.assetCat]} @${anchor.assetTag}`
       : `定位：书${anchor.bookId.slice(1)}《${anchor.bookShort}》· EP${String(anchor.ep).padStart(2, '0')} · ${anchor.label}`;
+    const qBox = $('noteQuoteBox');
+    if (isDlg && anchor.dlgQuote) {
+      $('noteQuoteText').innerHTML = `<span class="note-quote-spk">${esc(anchor.dlgSpk || '')}：</span>“${esc(anchor.dlgQuote)}”`;
+      qBox.classList.remove('hidden');
+    } else {
+      qBox.classList.add('hidden');
+    }
     $('noteTextarea').placeholder = isAsset
       ? '写下具体重画要求（例如：脸偏显老需要更年轻明艳 / 衣服太暗换浅一点 / 背景灯太昏暗）'
-      : '写下具体问题或修改建议（例如：这里转身说话看不到嘴，建议先说完再转身）';
-    $('noteTextarea').value = '';
+      : (isDlg
+          ? '写下这句台词的修改意见，或点上方「填入原台词方便改写」直接修改（Ctrl+Enter 快捷保存）'
+          : '写下具体问题或修改建议（例如：这里转身说话看不到嘴，建议先说完再转身）');
+    $('noteTextarea').value = existingNote ? (existingNote.text || '') : '';
+    $('delEditingNoteBtn').classList.toggle('hidden', !existingNote);
+    $('saveNoteBtn').textContent = existingNote ? '保存修改' : '保存意见';
     $('noteModal').classList.remove('hidden');
     setTimeout(() => $('noteTextarea').focus(), 100);
   }
@@ -2081,12 +2207,20 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         let loc;
         if (n.assetTag) {
           loc = `[${n.bookId}·${CAT_LABELS[n.assetCat] || '图库'}·@${n.assetTag}]`;
+        } else if (n.dlgKey) {
+          const srcTag = n.dlgKey.startsWith('sc:') ? '剧本台词' : `镜${String(n.shot).padStart(2, '0')}台词`;
+          loc = `[${n.bookId}·EP${String(n.ep).padStart(2, '0')}·V${String(n.clip).padStart(3, '0')}·${srcTag}]`;
         } else if (n.shot > 0) {
           loc = `[${n.bookId}·EP${String(n.ep).padStart(2, '0')}·V${String(n.clip).padStart(3, '0')}·镜${String(n.shot).padStart(2, '0')}]`;
         } else {
           loc = `[${n.bookId}·EP${String(n.ep).padStart(2, '0')}·V${String(n.clip).padStart(3, '0')}]`;
         }
-        lines.push(`- ${loc}（${n.tag}）：${n.text}`);
+        if (n.dlgQuote) {
+          lines.push(`- ${loc} ${n.dlgSpk ? n.dlgSpk + '：' : ''}“${n.dlgQuote}”`);
+          lines.push(`  ↳（${n.tag}）：${n.text}`);
+        } else {
+          lines.push(`- ${loc}（${n.tag}）：${n.text}`);
+        }
       }
     }
     return lines.join('\n');
@@ -2096,20 +2230,28 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     $('notesListTitle').textContent = `审稿意见箱（共 ${state.notes.length} 条）`;
     const body = $('notesListBody');
     if (!state.notes.length) {
-      body.innerHTML = '<div style="padding:28px 10px;text-align:center;color:var(--ink-3);font-size:13.5px">还没有记意见。在分镜点「+ 批注」或在图库点「✕ 需重画」即可记录！</div>';
+      body.innerHTML = '<div style="padding:28px 10px;text-align:center;color:var(--ink-3);font-size:13.5px">还没有记意见。直接点击任意台词、点镜头旁「+ 批注」或图库「✕ 需重画」即可记录！</div>';
       return;
     }
     body.innerHTML = state.notes.slice().reverse().map(n => {
       const loc = n.assetTag
         ? `${n.bookId}《${n.bookShort}》${CAT_LABELS[n.assetCat] || '图库'} · @${n.assetTag}`
-        : `${n.bookId}《${n.bookShort}》EP${String(n.ep).padStart(2, '0')} · V${String(n.clip).padStart(3, '0')}${n.shot ? ' · 镜' + String(n.shot).padStart(2, '0') : ''}`;
-      const jumpVal = n.assetTag ? `GAL|${n.bookId}|${n.assetCat}` : `EP|${n.bookId}|${n.ep}`;
+        : (n.dlgKey
+            ? `${n.bookId}《${n.bookShort}》EP${String(n.ep).padStart(2, '0')} · V${String(n.clip).padStart(3, '0')}${n.shot ? ' · 镜' + String(n.shot).padStart(2, '0') : ''} · 台词`
+            : `${n.bookId}《${n.bookShort}》EP${String(n.ep).padStart(2, '0')} · V${String(n.clip).padStart(3, '0')}${n.shot ? ' · 镜' + String(n.shot).padStart(2, '0') : ''}`);
+      const jumpVal = n.assetTag
+        ? `GAL|${n.bookId}|${n.assetCat}`
+        : `EP|${n.bookId}|${n.ep}|${n.dlgDomId || ''}|${n.dlgKey && n.dlgKey.startsWith('sc:') ? 'sc' : (n.dlgKey ? 'sb' : '')}`;
       return `
         <div class="note-card">
           <div class="note-card-top">
-            <span style="cursor:pointer" data-goto-note="${jumpVal}">${esc(loc)} · [${esc(n.tag)}]</span>
-            <button type="button" class="link-btn" style="color:var(--danger);padding:0" data-del-note="${n.id}">删除</button>
+            <span style="cursor:pointer" data-goto-note="${esc(jumpVal)}">${esc(loc)} · [${esc(n.tag)}]</span>
+            <span style="display:inline-flex;gap:8px;flex-shrink:0">
+              <button type="button" class="link-btn" style="padding:0" data-edit-note="${n.id}">编辑</button>
+              <button type="button" class="link-btn" style="color:var(--danger);padding:0" data-del-note="${n.id}">删除</button>
+            </span>
           </div>
+          ${n.dlgQuote ? `<div class="note-card-quote"><strong>${esc(n.dlgSpk || '')}：</strong>“${esc(n.dlgQuote)}”</div>` : ''}
           <div class="note-card-txt">${esc(n.text)}</div>
         </div>
       `;
@@ -2136,7 +2278,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       `• 资产图库直达：${base}?b=${book.id}&mode=gal&cat=chars${who ? '&by=' + encodeURIComponent(who) : ''}`,
     ];
     if (incPwd && state.passwordPlain) lines.push(`• 访问口令：${state.passwordPlain}`);
-    lines.push('• 使用方法：微信点开 → 输口令 → 顶部可切换「分镜/剧本/对照/图库」→ 有问题点镜头旁「+ 批注」或图库点「✕ 需重画」→ 审完点右上角对话框「一键复制发微信」发回给我即可！');
+    lines.push('• 使用方法：微信点开 → 输口令 → 顶部可切换「三合一/分镜/剧本/图库」→ 直接点击任意台词即可登记意见并高亮标注（也可点镜头旁「+ 批注」或图库「✕ 需重画」）→ 审完点右上角对话框「一键复制发微信」发回给我即可！');
     return lines.join('\n');
   }
 
@@ -2360,19 +2502,50 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    const nb = e.target.closest('[data-note]');
-    if (nb) {
-      try { openNoteModal(JSON.parse(nb.dataset.note)); } catch {}
-      return;
-    }
     const dn = e.target.closest('[data-del-note]');
     if (dn) {
+      e.stopPropagation();
       const nid = dn.dataset.delNote;
       state.notes = state.notes.filter(x => x.id !== nid);
       savePrefs();
       updateNotesBadge();
+      renderEpisodeList();
       loadAndRenderCurrentEpisode();
       toast('已删除该条意见');
+      return;
+    }
+    const en = e.target.closest('[data-edit-note]');
+    if (en) {
+      e.stopPropagation();
+      const targetNote = state.notes.find(x => x.id === en.dataset.editNote);
+      if (targetNote) {
+        openNoteModal({
+          bookId: targetNote.bookId, bookShort: targetNote.bookShort, ep: targetNote.ep,
+          clip: targetNote.clip, shot: targetNote.shot,
+          assetCat: targetNote.assetCat, assetTag: targetNote.assetTag,
+          dlgKey: targetNote.dlgKey, dlgDomId: targetNote.dlgDomId,
+          dlgSpk: targetNote.dlgSpk, dlgQuote: targetNote.dlgQuote,
+          label: targetNote.label || (targetNote.dlgKey ? `台词（${targetNote.dlgSpk || ''}）` : `V${String(targetNote.clip).padStart(3, '0')}`)
+        }, targetNote);
+      }
+      return;
+    }
+    const nb = e.target.closest('[data-note]');
+    if (nb) {
+      if (nb.classList.contains('dlg-box')) {
+        const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+        if (sel) return;
+      }
+      try {
+        const anchor = JSON.parse(nb.dataset.note);
+        if (anchor.dlgKey) {
+          const existing = getDlgNotes(anchor.bookId, anchor.ep, anchor.dlgKey);
+          openNoteModal(anchor, existing.length ? existing[existing.length - 1] : null);
+        } else {
+          openNoteModal(anchor);
+        }
+      } catch {}
+      return;
     }
   });
 
@@ -2431,32 +2604,79 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     document.querySelectorAll('#issueTagGrid .tag-chip').forEach(x => x.classList.remove('active'));
     c.classList.add('active');
   });
-  $('saveNoteBtn').addEventListener('click', () => {
+  $('fillQuoteBtn').addEventListener('click', () => {
+    const a = state.pendingNote;
+    if (!a || !a.dlgQuote) return;
+    const ta = $('noteTextarea');
+    const tpl = `建议改为：“${a.dlgQuote}”`;
+    ta.value = ta.value.trim() ? (ta.value.trim() + '\n' + tpl) : tpl;
+    ta.focus();
+    const pos = ta.value.lastIndexOf('”');
+    if (pos >= 0) ta.setSelectionRange(pos, pos);
+  });
+  function commitNoteFromModal() {
     const txt = $('noteTextarea').value.trim();
     if (!txt) { toast('请先输入意见内容'); return; }
     const activeTag = document.querySelector('#issueTagGrid .tag-chip.active');
+    const tagVal = activeTag ? activeTag.dataset.tag : '其他建议';
     const a = state.pendingNote;
-    state.notes.push({
-      id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      bookId: a.bookId,
-      bookShort: a.bookShort,
-      ep: a.ep || 0,
-      clip: a.clip || 0,
-      shot: a.shot || 0,
-      assetCat: a.assetCat || '',
-      assetTag: a.assetTag || '',
-      tag: activeTag ? activeTag.dataset.tag : '其他建议',
-      text: txt,
-      who: state.reviewer || '',
-      ts: Date.now(),
-    });
-    if (a.assetTag) delete state.galOkMap[galKey(a.bookId, a.assetCat, a.assetTag)];
+    if (state.editingNoteId) {
+      const idx = state.notes.findIndex(x => x.id === state.editingNoteId);
+      if (idx >= 0) {
+        state.notes[idx].tag = tagVal;
+        state.notes[idx].text = txt;
+        state.notes[idx].ts = Date.now();
+      }
+      state.editingNoteId = null;
+    } else {
+      state.notes.push({
+        id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        bookId: a.bookId,
+        bookShort: a.bookShort,
+        ep: a.ep || 0,
+        clip: a.clip || 0,
+        shot: a.shot || 0,
+        assetCat: a.assetCat || '',
+        assetTag: a.assetTag || '',
+        dlgKey: a.dlgKey || '',
+        dlgDomId: a.dlgDomId || '',
+        dlgSpk: a.dlgSpk || '',
+        dlgQuote: a.dlgQuote || '',
+        label: a.label || '',
+        tag: tagVal,
+        text: txt,
+        who: state.reviewer || '',
+        ts: Date.now(),
+      });
+    }
+    if (a && a.assetTag) delete state.galOkMap[galKey(a.bookId, a.assetCat, a.assetTag)];
     savePrefs();
     updateNotesBadge();
+    renderEpisodeList();
     $('noteModal').classList.add('hidden');
+    if (!$('notesListModal').classList.contains('hidden')) renderNotesDrawer();
     if (state.lbIdx >= 0 && state.lbMeta) openLightbox(state.lbList, state.lbIdx, state.lbMeta);
     loadAndRenderCurrentEpisode();
-    toast('已记录意见 ✓');
+    toast('已记录标注意见 ✓');
+  }
+  $('saveNoteBtn').addEventListener('click', commitNoteFromModal);
+  $('noteTextarea').addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      commitNoteFromModal();
+    }
+  });
+  $('delEditingNoteBtn').addEventListener('click', () => {
+    if (!state.editingNoteId) return;
+    state.notes = state.notes.filter(x => x.id !== state.editingNoteId);
+    state.editingNoteId = null;
+    savePrefs();
+    updateNotesBadge();
+    renderEpisodeList();
+    $('noteModal').classList.add('hidden');
+    if (!$('notesListModal').classList.contains('hidden')) renderNotesDrawer();
+    loadAndRenderCurrentEpisode();
+    toast('已删除该条意见');
   });
 
   // Notes Drawer
@@ -2464,25 +2684,55 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     renderNotesDrawer();
     $('notesListModal').classList.remove('hidden');
   });
-  $('notesListBody').addEventListener('click', (e) => {
+  $('notesListBody').addEventListener('click', async (e) => {
     const del = e.target.closest('[data-del-note]');
     if (del) {
       state.notes = state.notes.filter(x => x.id !== del.dataset.delNote);
-      savePrefs(); updateNotesBadge(); renderNotesDrawer(); loadAndRenderCurrentEpisode();
+      savePrefs(); updateNotesBadge(); renderEpisodeList(); renderNotesDrawer(); loadAndRenderCurrentEpisode();
+      return;
+    }
+    const ed = e.target.closest('[data-edit-note]');
+    if (ed) {
+      const targetNote = state.notes.find(x => x.id === ed.dataset.editNote);
+      if (targetNote) {
+        openNoteModal({
+          bookId: targetNote.bookId, bookShort: targetNote.bookShort, ep: targetNote.ep,
+          clip: targetNote.clip, shot: targetNote.shot,
+          assetCat: targetNote.assetCat, assetTag: targetNote.assetTag,
+          dlgKey: targetNote.dlgKey, dlgDomId: targetNote.dlgDomId,
+          dlgSpk: targetNote.dlgSpk, dlgQuote: targetNote.dlgQuote,
+          label: targetNote.label || (targetNote.dlgKey ? `台词（${targetNote.dlgSpk || ''}）` : `V${String(targetNote.clip).padStart(3, '0')}`)
+        }, targetNote);
+      }
       return;
     }
     const gt = e.target.closest('[data-goto-note]');
     if (gt) {
       const parts = gt.dataset.gotoNote.split('|');
+      let targetDomId = '';
       if (parts[0] === 'GAL') {
         state.bookId = parts[1]; state.galCat = parts[2] || 'chars'; state.mode = 'gal';
         updateModeButtons();
       } else {
         state.bookId = parts[1] || parts[0]; state.ep = parseInt(parts[2] || parts[1], 10);
-        if (state.mode === 'gal') { state.mode = 'sb'; updateModeButtons(); }
+        targetDomId = parts[3] || '';
+        const srcHint = parts[4] || '';
+        if (state.mode === 'gal') { state.mode = 'both'; updateModeButtons(); }
+        else if (srcHint === 'sc' && state.mode === 'sb') { state.mode = 'both'; updateModeButtons(); }
+        else if (srcHint === 'sb' && state.mode === 'sc') { state.mode = 'both'; updateModeButtons(); }
       }
       $('notesListModal').classList.add('hidden');
-      renderSidebar(); loadAndRenderCurrentEpisode();
+      renderSidebar();
+      await loadAndRenderCurrentEpisode();
+      if (targetDomId) {
+        const el = $(targetDomId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.remove('dlg-flash');
+          void el.offsetWidth;
+          el.classList.add('dlg-flash');
+        }
+      }
     }
   });
   $('copyAllNotesBtn').addEventListener('click', () => copyText(formatNotesForWechat(), '全部意见已复制，快去微信粘贴发送吧！'));
