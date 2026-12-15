@@ -367,10 +367,101 @@ svg { display: block; flex-shrink: 0; }
 .asset-pill {
   display: inline-block; padding: 0 6px; margin: 0 2px; border-radius: 5px;
   font-size: 0.88em; font-weight: 600; vertical-align: baseline;
+  cursor: pointer; transition: filter .12s;
 }
+.asset-pill:hover { filter: brightness(0.92); text-decoration: underline; }
 .asset-c { background: var(--char-bg); color: var(--char-fg); }
 .asset-s { background: var(--scene-bg); color: var(--scene-fg); }
 .asset-p { background: var(--prop-bg); color: var(--prop-fg); }
+
+/* ================= ASSET GALLERY & LIGHTBOX ================= */
+.gal-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+}
+.gal-subtabs {
+  display: inline-flex; padding: 3px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--line); gap: 2px;
+}
+.gal-subtabs button {
+  height: 30px; padding: 0 11px; border: none; border-radius: 7px;
+  background: transparent; color: var(--ink-2); font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.gal-subtabs button.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.gal-filters { display: flex; gap: 5px; flex-wrap: wrap; }
+.gal-fpill {
+  height: 28px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink-2); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.gal-fpill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.gal-search {
+  height: 32px; min-width: 150px; flex: 1; max-width: 240px; border-radius: 9px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  padding: 0 10px; font-size: 13px; outline: none;
+}
+.gal-grid {
+  display: grid; gap: 13px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+@media (max-width: 600px) { .gal-grid { grid-template-columns: 1fr; } }
+.gcard {
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.gcard.st-ok { border-color: var(--done); }
+.gcard.st-rw { border-color: var(--danger); }
+.gimg-wrap {
+  position: relative; aspect-ratio: 16 / 9; background: #cfd3da; cursor: zoom-in; overflow: hidden;
+}
+.gimg-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gbadge {
+  position: absolute; left: 8px; top: 8px; background: rgba(15,15,15,.76); color: #fff;
+  padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; font-family: var(--font-mono);
+}
+.gappear {
+  position: absolute; right: 8px; top: 8px; background: rgba(15,15,15,.68); color: #fff;
+  padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
+}
+.gbody { padding: 10px 12px 11px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.gname { font-size: 15px; font-weight: 800; }
+.gdesc { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+.gvoice { font-size: 12px; color: var(--ink-3); background: var(--surface-2); padding: 5px 8px; border-radius: 7px; line-height: 1.5; }
+.gacts { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--line); }
+.gabtn {
+  flex: 1; height: 32px; border-radius: 8px; border: 1px solid var(--line-strong);
+  background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.gabtn.ok-on { background: var(--done-soft); border-color: var(--done); color: var(--done); }
+.gabtn.rw-on { background: rgba(185,28,28,.12); border-color: var(--danger); color: var(--danger); }
+.lb-mask {
+  position: fixed; inset: 0; z-index: 160; background: rgba(8,10,14,.94);
+  display: flex; flex-direction: column; color: #fff;
+  padding-top: var(--sat); padding-bottom: var(--sab);
+}
+.lb-top {
+  padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.lb-stage {
+  flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  position: relative; padding: 10px;
+}
+.lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+.lb-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 52px; border-radius: 10px; border: none;
+  background: rgba(255,255,255,.16); color: #fff; font-size: 24px; cursor: pointer;
+}
+.lb-nav.prev { left: 10px; }
+.lb-nav.next { right: 10px; }
+.lb-foot {
+  padding: 10px 14px 12px; background: rgba(18,22,30,.96); border-top: 1px solid rgba(255,255,255,.12);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.lb-info { font-size: 12.5px; line-height: 1.55; color: #D5DAE3; max-height: 110px; overflow-y: auto; }
+.lb-info strong { color: #fff; }
+.lb-btns { display: flex; gap: 8px; }
+.gal-pane-wide { max-width: 1440px !important; }
 
 /* Script Lines */
 .sc-body { font-family: var(--font-body); font-size: var(--fs); line-height: var(--lh); }
@@ -600,6 +691,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       <button type="button" data-mode="sb" class="active">分镜</button>
       <button type="button" data-mode="sc">剧本</button>
       <button type="button" data-mode="both">对照</button>
+      <button type="button" data-mode="gal">图库</button>
     </div>
 
     <div class="top-actions">
@@ -807,6 +899,29 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   </div>
 </div>
 
+<!-- ==================== ASSET LIGHTBOX ==================== -->
+<div id="lbModal" class="lb-mask hidden">
+  <div class="lb-top">
+    <strong id="lbTitle" style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></strong>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+      <span id="lbCounter" style="font-size:12px;opacity:.75;font-family:var(--font-mono)"></span>
+      <button id="lbCloseBtn" class="nav-btn" style="height:32px;padding:0 10px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.2)" type="button">关闭</button>
+    </div>
+  </div>
+  <div class="lb-stage">
+    <button id="lbPrevBtn" class="lb-nav prev" type="button">‹</button>
+    <img id="lbImg" alt="">
+    <button id="lbNextBtn" class="lb-nav next" type="button">›</button>
+  </div>
+  <div class="lb-foot">
+    <div id="lbInfo" class="lb-info"></div>
+    <div class="lb-btns">
+      <button id="lbOkBtn" class="btn-sec" style="height:38px;background:rgba(74,222,128,.16);color:#4ADE80;border-color:#4ADE80" type="button">✓ 通过</button>
+      <button id="lbRwBtn" class="btn-acc" style="height:38px" type="button">✕ 需重画 / 写意见</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -822,6 +937,8 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   const urlBatRaw = (params.get('bat') || '').trim();
   const urlWho = (params.get('by') || '').trim();
   const urlEp = parseInt(params.get('ep') || '0', 10) || 0;
+  const urlMode = (params.get('mode') || '').trim().toLowerCase();
+  const urlCat = (params.get('cat') || '').trim().toLowerCase();
 
   function parseBatchRange(raw) {
     if (!raw || raw === 'all') return null;
@@ -836,13 +953,21 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     cryptoKey: null,
     passwordPlain: '',
     manifest: null,
-    chunkCache: {}, // key: "B1_b1" -> decrypted object
+    chunkCache: {},   // key: "B1_b1" -> decrypted object
+    galleryCache: {}, // key: "B1_chars" -> decrypted {bookId, cat, items}
     bookId: 'B1',
     batchFilter: 0, // 0 = all visible, 1..8 = single batch
     assignRange: parseBatchRange(urlBatRaw), // [start, end] or null
     assignBook: /^B[1-4]$/.test(urlBook) ? urlBook : '',
     ep: 1,
-    mode: 'sb', // 'sb' | 'sc' | 'both'
+    mode: (urlMode === 'gal' || urlMode === 'gallery') ? 'gal' : 'sb', // 'sb' | 'sc' | 'both' | 'gal'
+    galCat: ['chars', 'scenes', 'props'].includes(urlCat) ? urlCat : 'chars',
+    galFilter: 'all', // 'all' | 'todo' | 'ok' | 'rw'
+    galSearch: '',
+    galOkMap: {},     // "B1|chars|1tag": true
+    lbList: [],
+    lbIdx: -1,
+    lbMeta: null,     // {bookId, bookShort, cat}
     fs: window.innerWidth >= 920 ? 18 : 17,
     theme: 'ivory',
     font: 'sans',
@@ -862,9 +987,10 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       if (saved.fs) state.fs = Math.max(14, Math.min(28, saved.fs));
       if (typeof saved.dlgOnly === 'boolean') state.dlgOnly = saved.dlgOnly;
       if (typeof saved.showTech === 'boolean') state.showTech = saved.showTech;
-      if (saved.mode) state.mode = saved.mode;
+      if (!urlMode && saved.mode && saved.mode !== 'gal') state.mode = saved.mode;
       if (!state.reviewer && saved.reviewer) state.reviewer = saved.reviewer;
       if (saved.doneMap) state.doneMap = saved.doneMap;
+      if (saved.galOkMap) state.galOkMap = saved.galOkMap;
       if (Array.isArray(saved.notes)) state.notes = saved.notes;
       if (!state.assignBook && saved.lastBook) state.bookId = saved.lastBook;
       if (!urlEp && !state.assignRange && saved.lastEp) state.ep = saved.lastEp;
@@ -886,6 +1012,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         mode: state.mode,
         reviewer: state.reviewer,
         doneMap: state.doneMap,
+        galOkMap: state.galOkMap,
         notes: state.notes,
         lastBook: state.bookId,
         lastEp: state.ep,
@@ -1065,7 +1192,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     sel.value = state.bookId;
 
     // Default to desktop dual-pane mode if screen wide and mode wasn't explicitly changed
-    if (window.innerWidth >= 920 && !localStorage.getItem(LS_KEY)) {
+    if (!urlMode && window.innerWidth >= 920 && !localStorage.getItem(LS_KEY)) {
       state.mode = 'both';
     }
 
@@ -1161,8 +1288,26 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     return obj;
   }
 
+  async function ensureGalleryLoaded(bookId, cat) {
+    const gk = `${bookId}_${cat}`;
+    if (state.galleryCache[gk]) return state.galleryCache[gk];
+    const obj = await decryptEncUrl(`./data/${gk}.enc`, state.cryptoKey);
+    state.galleryCache[gk] = obj;
+    return obj;
+  }
+
   async function loadAndRenderCurrentEpisode() {
     const book = curBook();
+    const bbar = document.querySelector('.bottombar');
+    if (state.mode === 'gal') {
+      if (bbar) bbar.classList.add('hidden');
+      $('topBookLabel').textContent = `书${book.num} · 图库`;
+      await loadAndRenderGallery(book);
+      return;
+    }
+    if (bbar) bbar.classList.remove('hidden');
+    $('paneLeftInner').classList.remove('gal-pane-wide');
+
     const epMeta = book.episodes.find(e => e.ep === state.ep) || book.episodes[0];
     state.ep = epMeta.ep;
     savePrefs();
@@ -1210,10 +1355,164 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
 
   function highlightAssets(str, assets) {
     return esc(str).replace(/@\d+[^\s，。、；：！？（）()【】\[\]“”"'<>｜|]+/g, (tag) => {
-      const k = assets[tag];
-      if (!k) return `<span class="asset-pill asset-c">${tag}</span>`;
-      return `<span class="asset-pill asset-${k}">${tag}</span>`;
+      const k = assets[tag] || 'c';
+      return `<span class="asset-pill asset-${k}" data-asset-tag="${esc(tag)}" data-asset-kind="${k}" title="点击查看参考图">${tag}</span>`;
     });
+  }
+
+  // ==================== GALLERY RENDERER & LIGHTBOX ====================
+  const CAT_LABELS = { chars: '人物', scenes: '场景', props: '物品' };
+  const KIND_TO_CAT = { c: 'chars', s: 'scenes', p: 'props' };
+
+  function galKey(bid, cat, tag) { return `${bid}|${cat}|${tag}`; }
+
+  function getAssetNotes(bid, cat, tag) {
+    return state.notes.filter(n => n.assetTag === tag && n.bookId === bid && n.assetCat === cat);
+  }
+
+  async function loadAndRenderGallery(book) {
+    const cat = state.galCat;
+    const gk = `${book.id}_${cat}`;
+    $('paneRight').classList.add('hidden');
+    $('paneLeft').classList.remove('hidden');
+    $('paneLeftInner').classList.add('gal-pane-wide');
+
+    if (!state.galleryCache[gk]) {
+      const gm = (book.gallery && book.gallery[cat]) || {};
+      const mb = gm.bytes ? `（约 ${(gm.bytes / 1048576).toFixed(1)} MB）` : '';
+      $('paneLeftInner').innerHTML = `<div class="loading-box"><div class="spinner"></div>正在解密加载 书${book.num}《${esc(book.short)}》${CAT_LABELS[cat]}高清图库${mb}…</div>`;
+    }
+    try {
+      const bundle = await ensureGalleryLoaded(book.id, cat);
+      renderGalleryView(book, cat, bundle.items || []);
+    } catch (e) {
+      $('paneLeftInner').innerHTML = `<div class="loading-box" style="color:var(--danger)">图库加载失败：${esc(e.message || '网络异常')}</div>`;
+    }
+  }
+
+  function renderGalleryView(book, cat, items) {
+    const q = (state.galSearch || '').trim().toLowerCase();
+    let okCnt = 0, rwCnt = 0;
+    for (const it of items) {
+      const k = galKey(book.id, cat, it.tag);
+      const ns = getAssetNotes(book.id, cat, it.tag);
+      if (ns.length) rwCnt++;
+      else if (state.galOkMap[k]) okCnt++;
+    }
+    const filtered = items.filter(it => {
+      const k = galKey(book.id, cat, it.tag);
+      const hasRw = getAssetNotes(book.id, cat, it.tag).length > 0;
+      const isOk = !hasRw && !!state.galOkMap[k];
+      if (state.galFilter === 'ok' && !isOk) return false;
+      if (state.galFilter === 'rw' && !hasRw) return false;
+      if (state.galFilter === 'todo' && (isOk || hasRw)) return false;
+      if (q && !(it.tag + ' ' + it.name + ' ' + it.desc + ' ' + (it.voice || '')).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    state._galFiltered = filtered;
+    const gm = book.gallery || {};
+
+    const headerHtml = `
+      <div class="ep-banner" style="margin-bottom:12px">
+        <div class="ep-kicker">
+          <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>资产高清总览（点击图片全屏放大，点左上角菜单可切换书1–书4）</span>
+        </div>
+        <h1 class="ep-h1">${esc(book.title)} · ${CAT_LABELS[cat]}总览（共 ${items.length} 张 · 已通过 ${okCnt} · 需修改 ${rwCnt}）</h1>
+      </div>
+      <div class="gal-bar">
+        <div class="gal-subtabs">
+          <button type="button" data-gcat="chars" class="${cat === 'chars' ? 'active' : ''}">人物 (${gm.chars ? gm.chars.count : ''})</button>
+          <button type="button" data-gcat="scenes" class="${cat === 'scenes' ? 'active' : ''}">场景 (${gm.scenes ? gm.scenes.count : ''})</button>
+          <button type="button" data-gcat="props" class="${cat === 'props' ? 'active' : ''}">物品 (${gm.props ? gm.props.count : ''})</button>
+        </div>
+        <div class="gal-filters">
+          <button type="button" data-gf="all" class="gal-fpill ${state.galFilter === 'all' ? 'active' : ''}">全部</button>
+          <button type="button" data-gf="todo" class="gal-fpill ${state.galFilter === 'todo' ? 'active' : ''}">未审</button>
+          <button type="button" data-gf="ok" class="gal-fpill ${state.galFilter === 'ok' ? 'active' : ''}">已通过 ${okCnt}</button>
+          <button type="button" data-gf="rw" class="gal-fpill ${state.galFilter === 'rw' ? 'active' : ''}">需修改 ${rwCnt}</button>
+        </div>
+        <input id="galSearchInp" class="gal-search" type="search" value="${esc(state.galSearch)}" placeholder="搜姓名/编号/衣服…">
+      </div>
+    `;
+
+    const cardsHtml = filtered.map((it, idx) => {
+      const k = galKey(book.id, cat, it.tag);
+      const ns = getAssetNotes(book.id, cat, it.tag);
+      const hasRw = ns.length > 0;
+      const isOk = !hasRw && !!state.galOkMap[k];
+      const stCls = hasRw ? 'st-rw' : (isOk ? 'st-ok' : '');
+      return `
+        <article class="gcard ${stCls}">
+          <div class="gimg-wrap" data-lb-idx="${idx}">
+            <img src="${it.img}" loading="lazy" alt="${esc(it.tag)}">
+            <span class="gbadge">@${esc(it.tag)}</span>
+            ${it.clips ? `<span class="gappear">出场 ${it.clips} 条 · 首现 V${String(it.firstV).padStart(3, '0')}</span>` : ''}
+          </div>
+          <div class="gbody">
+            <div class="gname">${it.id}. ${esc(it.name)}</div>
+            ${it.desc ? `<div class="gdesc">${esc(it.desc)}</div>` : ''}
+            ${it.voice ? `<div class="gvoice"><strong>音色：</strong>${esc(it.voice)}</div>` : ''}
+            ${renderInlineNotes(ns)}
+            <div class="gacts">
+              <button type="button" class="gabtn ${isOk ? 'ok-on' : ''}" data-gok="${esc(it.tag)}">${isOk ? '✓ 已通过' : '✓ 通过'}</button>
+              <button type="button" class="gabtn ${hasRw ? 'rw-on' : ''}" data-grw="${esc(it.tag)}">${hasRw ? '✕ 已记意见 (' + ns.length + ')' : '✕ 需重画/意见'}</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('') || '<div style="text-align:center;padding:48px;color:var(--ink-3)">当前筛选下没有匹配资产</div>';
+
+    $('paneLeftInner').innerHTML = headerHtml + `<div class="gal-grid">${cardsHtml}</div>`;
+    const sinp = $('galSearchInp');
+    if (sinp) {
+      sinp.addEventListener('input', (ev) => {
+        state.galSearch = ev.target.value;
+        renderGalleryView(book, cat, items);
+        const again = $('galSearchInp');
+        if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+      });
+    }
+  }
+
+  function openLightbox(list, idx, meta) {
+    if (!list || idx < 0 || idx >= list.length) return;
+    state.lbList = list;
+    state.lbIdx = idx;
+    state.lbMeta = meta;
+    const it = list[idx];
+    const k = galKey(meta.bookId, meta.cat, it.tag);
+    const ns = getAssetNotes(meta.bookId, meta.cat, it.tag);
+    const isOk = !ns.length && !!state.galOkMap[k];
+    $('lbTitle').textContent = `书${meta.bookId.slice(1)}《${meta.bookShort}》 · ${CAT_LABELS[meta.cat]} @${it.tag}`;
+    $('lbCounter').textContent = `${idx + 1} / ${list.length}`;
+    $('lbImg').src = it.img;
+    $('lbInfo').innerHTML = `<strong>外观/空间：</strong>${esc(it.desc || '见图')}`
+      + (it.voice ? `<br><strong>基础音色：</strong>${esc(it.voice)}` : '')
+      + (it.clips ? ` ｜ <strong>出场：</strong>${it.clips} 条（首现 V${String(it.firstV).padStart(3, '0')}）` : '')
+      + (ns.length ? `<br><strong style="color:#F87171">已记意见：</strong>${ns.map(x => `[${esc(x.tag)}] ${esc(x.text)}`).join('；')}` : '');
+    $('lbOkBtn').textContent = isOk ? '✓ 已通过（点击取消）' : '✓ 标为通过';
+    $('lbPrevBtn').classList.toggle('hidden', list.length <= 1);
+    $('lbNextBtn').classList.toggle('hidden', list.length <= 1);
+    $('lbModal').classList.remove('hidden');
+  }
+
+  async function openAssetPillPreview(rawTag, kind) {
+    const book = curBook();
+    const cat = KIND_TO_CAT[kind] || 'chars';
+    const stem = rawTag.replace(/^@+/, '');
+    toast(`正在加载 ${rawTag} 参考图…`);
+    try {
+      const bundle = await ensureGalleryLoaded(book.id, cat);
+      const items = bundle.items || [];
+      const idx = items.findIndex(x => x.tag === stem);
+      if (idx >= 0) {
+        openLightbox(items, idx, { bookId: book.id, bookShort: book.short, cat });
+      } else {
+        toast(`未在${CAT_LABELS[cat]}图库中找到 ${rawTag}`);
+      }
+    } catch (e) {
+      toast('参考图加载失败：' + (e.message || '网络异常'));
+    }
   }
 
   function parseScriptScenes(scriptText, epClips) {
@@ -1453,9 +1752,21 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     b.classList.toggle('hidden', n === 0);
   }
 
+  const STORY_TAGS = ['画面穿帮', '台词别扭', '动作太密', '人物/服装错', '剧情不连贯', '合规风险', '其他建议'];
+  const ASSET_TAGS = ['脸部/颜值调整', '年龄气质不符', '服装/颜色不对', '场景光影太暗', '空间结构穿帮', '其他重画意见'];
+
   function openNoteModal(anchor) {
     state.pendingNote = anchor;
-    $('noteAnchorLabel').textContent = `定位：书${anchor.bookId.slice(1)}《${anchor.bookShort}》· EP${String(anchor.ep).padStart(2, '0')} · ${anchor.label}`;
+    const isAsset = !!anchor.assetTag;
+    const tags = isAsset ? ASSET_TAGS : STORY_TAGS;
+    $('issueTagGrid').innerHTML = tags.map((t, i) => `<button type="button" class="tag-chip ${i === 0 ? 'active' : ''}" data-tag="${t}">${t}</button>`).join('');
+    $('noteModalTitle').textContent = isAsset ? '标记资产重画 / 修改意见' : '添加审稿意见';
+    $('noteAnchorLabel').textContent = isAsset
+      ? `定位：书${anchor.bookId.slice(1)}《${anchor.bookShort}》· ${CAT_LABELS[anchor.assetCat]} @${anchor.assetTag}`
+      : `定位：书${anchor.bookId.slice(1)}《${anchor.bookShort}》· EP${String(anchor.ep).padStart(2, '0')} · ${anchor.label}`;
+    $('noteTextarea').placeholder = isAsset
+      ? '写下具体重画要求（例如：脸偏显老需要更年轻明艳 / 衣服太暗换浅一点 / 背景灯太昏暗）'
+      : '写下具体问题或修改建议（例如：这里转身说话看不到嘴，建议先说完再转身）';
     $('noteTextarea').value = '';
     $('noteModal').classList.remove('hidden');
     setTimeout(() => $('noteTextarea').focus(), 100);
@@ -1465,7 +1776,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const who = state.reviewer || '未署名审稿人';
     const now = new Date();
     const dt = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const lines = [`【分镜审稿意见汇总｜审稿人：${who}｜${dt}】`];
+    const lines = [`【审稿与图库意见汇总｜审稿人：${who}｜${dt}】`];
     if (!state.notes.length) {
       lines.push('（当前暂无批注意见）');
       return lines.join('\n');
@@ -1478,11 +1789,16 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     for (const [k, arr] of Object.entries(grouped)) {
       lines.push('');
       lines.push(`■ ${k}（共 ${arr.length} 条）`);
-      arr.sort((a, b) => (a.ep - b.ep) || (a.clip - b.clip) || (a.shot - b.shot));
+      arr.sort((a, b) => (a.assetTag ? -1 : 1) - (b.assetTag ? -1 : 1) || (a.ep - b.ep) || (a.clip - b.clip) || (a.shot - b.shot));
       for (const n of arr) {
-        const loc = n.shot > 0
-          ? `[${n.bookId}·EP${String(n.ep).padStart(2, '0')}·V${String(n.clip).padStart(3, '0')}·镜${String(n.shot).padStart(2, '0')}]`
-          : `[${n.bookId}·EP${String(n.ep).padStart(2, '0')}·V${String(n.clip).padStart(3, '0')}]`;
+        let loc;
+        if (n.assetTag) {
+          loc = `[${n.bookId}·${CAT_LABELS[n.assetCat] || '图库'}·@${n.assetTag}]`;
+        } else if (n.shot > 0) {
+          loc = `[${n.bookId}·EP${String(n.ep).padStart(2, '0')}·V${String(n.clip).padStart(3, '0')}·镜${String(n.shot).padStart(2, '0')}]`;
+        } else {
+          loc = `[${n.bookId}·EP${String(n.ep).padStart(2, '0')}·V${String(n.clip).padStart(3, '0')}]`;
+        }
         lines.push(`- ${loc}（${n.tag}）：${n.text}`);
       }
     }
@@ -1493,15 +1809,18 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     $('notesListTitle').textContent = `审稿意见箱（共 ${state.notes.length} 条）`;
     const body = $('notesListBody');
     if (!state.notes.length) {
-      body.innerHTML = '<div style="padding:28px 10px;text-align:center;color:var(--ink-3);font-size:13.5px">还没有记意见。点任意场次或镜头右上角的「+ 批注」即可记录！</div>';
+      body.innerHTML = '<div style="padding:28px 10px;text-align:center;color:var(--ink-3);font-size:13.5px">还没有记意见。在分镜点「+ 批注」或在图库点「✕ 需重画」即可记录！</div>';
       return;
     }
     body.innerHTML = state.notes.slice().reverse().map(n => {
-      const loc = `${n.bookId}《${n.bookShort}》EP${String(n.ep).padStart(2, '0')} · V${String(n.clip).padStart(3, '0')}${n.shot ? ' · 镜' + String(n.shot).padStart(2, '0') : ''}`;
+      const loc = n.assetTag
+        ? `${n.bookId}《${n.bookShort}》${CAT_LABELS[n.assetCat] || '图库'} · @${n.assetTag}`
+        : `${n.bookId}《${n.bookShort}》EP${String(n.ep).padStart(2, '0')} · V${String(n.clip).padStart(3, '0')}${n.shot ? ' · 镜' + String(n.shot).padStart(2, '0') : ''}`;
+      const jumpVal = n.assetTag ? `GAL|${n.bookId}|${n.assetCat}` : `EP|${n.bookId}|${n.ep}`;
       return `
         <div class="note-card">
           <div class="note-card-top">
-            <span style="cursor:pointer" data-goto-note="${n.bookId}|${n.ep}">${esc(loc)} · [${esc(n.tag)}]</span>
+            <span style="cursor:pointer" data-goto-note="${jumpVal}">${esc(loc)} · [${esc(n.tag)}]</span>
             <button type="button" class="link-btn" style="color:var(--danger);padding:0" data-del-note="${n.id}">删除</button>
           </div>
           <div class="note-card-txt">${esc(n.text)}</div>
@@ -1598,6 +1917,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const vis = getVisibleEpisodes(curBook());
     state.ep = vis.length ? vis[0].ep : 1;
     renderSidebar();
+    if (state.mode === 'gal') closeDrawer();
     loadAndRenderCurrentEpisode();
   });
 
@@ -1665,8 +1985,38 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     location.reload();
   });
 
-  // Delegated clicks inside panes (toggle header, jump clip, add note, delete note)
+  // Delegated clicks inside panes (asset preview, gallery controls, toggle header, jump clip, add/delete note)
   $('panes').addEventListener('click', (e) => {
+    const gc = e.target.closest('[data-gcat]');
+    if (gc) { state.galCat = gc.dataset.gcat; state.galSearch = ''; loadAndRenderGallery(curBook()); return; }
+    const gf = e.target.closest('[data-gf]');
+    if (gf) { state.galFilter = gf.dataset.gf; loadAndRenderGallery(curBook()); return; }
+    const lbO = e.target.closest('[data-lb-idx]');
+    if (lbO) {
+      const book = curBook();
+      openLightbox(state._galFiltered || [], parseInt(lbO.dataset.lbIdx, 10), { bookId: book.id, bookShort: book.short, cat: state.galCat });
+      return;
+    }
+    const gok = e.target.closest('[data-gok]');
+    if (gok) {
+      const book = curBook(), k = galKey(book.id, state.galCat, gok.dataset.gok);
+      state.galOkMap[k] = !state.galOkMap[k];
+      savePrefs();
+      loadAndRenderGallery(book);
+      toast(state.galOkMap[k] ? '已标为通过 ✓' : '已取消通过标记');
+      return;
+    }
+    const grw = e.target.closest('[data-grw]');
+    if (grw) {
+      const book = curBook();
+      openNoteModal({ bookId: book.id, bookShort: book.short, ep: 0, clip: 0, shot: 0, assetCat: state.galCat, assetTag: grw.dataset.grw });
+      return;
+    }
+    const ap = e.target.closest('[data-asset-tag]');
+    if (ap) {
+      openAssetPillPreview(ap.dataset.assetTag, ap.dataset.assetKind);
+      return;
+    }
     const th = e.target.closest('[data-toggle-hdr]');
     if (th) {
       const target = $(th.dataset.toggleHdr);
@@ -1697,6 +2047,33 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       loadAndRenderCurrentEpisode();
       toast('已删除该条意见');
     }
+  });
+
+  // Lightbox controls
+  function closeLightbox() { state.lbIdx = -1; $('lbModal').classList.add('hidden'); }
+  $('lbCloseBtn').addEventListener('click', closeLightbox);
+  $('lbPrevBtn').addEventListener('click', () => openLightbox(state.lbList, (state.lbIdx - 1 + state.lbList.length) % state.lbList.length, state.lbMeta));
+  $('lbNextBtn').addEventListener('click', () => openLightbox(state.lbList, (state.lbIdx + 1) % state.lbList.length, state.lbMeta));
+  $('lbOkBtn').addEventListener('click', () => {
+    if (state.lbIdx < 0 || !state.lbMeta) return;
+    const it = state.lbList[state.lbIdx], m = state.lbMeta;
+    const k = galKey(m.bookId, m.cat, it.tag);
+    state.galOkMap[k] = !state.galOkMap[k];
+    savePrefs();
+    openLightbox(state.lbList, state.lbIdx, m);
+    if (state.mode === 'gal') loadAndRenderGallery(curBook());
+    toast(state.galOkMap[k] ? '已标为通过 ✓' : '已取消通过标记');
+  });
+  $('lbRwBtn').addEventListener('click', () => {
+    if (state.lbIdx < 0 || !state.lbMeta) return;
+    const it = state.lbList[state.lbIdx], m = state.lbMeta;
+    openNoteModal({ bookId: m.bookId, bookShort: m.bookShort, ep: 0, clip: 0, shot: 0, assetCat: m.cat, assetTag: it.tag });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (state.lbIdx < 0 || !$('noteModal').classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft' && state.lbList.length > 1) openLightbox(state.lbList, (state.lbIdx - 1 + state.lbList.length) % state.lbList.length, state.lbMeta);
+    else if (e.key === 'ArrowRight' && state.lbList.length > 1) openLightbox(state.lbList, (state.lbIdx + 1) % state.lbList.length, state.lbMeta);
   });
 
   // AA Modal
@@ -1733,17 +2110,21 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       bookId: a.bookId,
       bookShort: a.bookShort,
-      ep: a.ep,
-      clip: a.clip,
-      shot: a.shot,
+      ep: a.ep || 0,
+      clip: a.clip || 0,
+      shot: a.shot || 0,
+      assetCat: a.assetCat || '',
+      assetTag: a.assetTag || '',
       tag: activeTag ? activeTag.dataset.tag : '其他建议',
       text: txt,
       who: state.reviewer || '',
       ts: Date.now(),
     });
+    if (a.assetTag) delete state.galOkMap[galKey(a.bookId, a.assetCat, a.assetTag)];
     savePrefs();
     updateNotesBadge();
     $('noteModal').classList.add('hidden');
+    if (state.lbIdx >= 0 && state.lbMeta) openLightbox(state.lbList, state.lbIdx, state.lbMeta);
     loadAndRenderCurrentEpisode();
     toast('已记录意见 ✓');
   });
@@ -1762,8 +2143,14 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     }
     const gt = e.target.closest('[data-goto-note]');
     if (gt) {
-      const [bid, ep] = gt.dataset.gotoNote.split('|');
-      state.bookId = bid; state.ep = parseInt(ep, 10);
+      const parts = gt.dataset.gotoNote.split('|');
+      if (parts[0] === 'GAL') {
+        state.bookId = parts[1]; state.galCat = parts[2] || 'chars'; state.mode = 'gal';
+        updateModeButtons();
+      } else {
+        state.bookId = parts[1] || parts[0]; state.ep = parseInt(parts[2] || parts[1], 10);
+        if (state.mode === 'gal') { state.mode = 'sb'; updateModeButtons(); }
+      }
       $('notesListModal').classList.add('hidden');
       renderSidebar(); loadAndRenderCurrentEpisode();
     }
