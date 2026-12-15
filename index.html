@@ -237,9 +237,20 @@ svg { display: block; flex-shrink: 0; }
 }
 .sb-head-top { display: flex; align-items: center; justify-content: space-between; }
 .sb-title { font-size: 14px; font-weight: 700; }
-.book-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.book-pills { display: flex; flex-direction: column; gap: 8px; }
+.plat-sec { display: flex; flex-direction: column; gap: 5px; }
+.plat-sec-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; font-weight: 700; letter-spacing: .4px; padding: 2px 6px;
+  border-radius: 6px;
+}
+.plat-sec-hdr.p-a { background: rgba(180, 83, 9, 0.11); color: #9A3412; }
+.plat-sec-hdr.p-b { background: rgba(37, 99, 235, 0.10); color: #1D4ED8; }
+[data-theme="noir"] .plat-sec-hdr.p-a { background: rgba(251, 146, 60, 0.16); color: #FDBA74; }
+[data-theme="noir"] .plat-sec-hdr.p-b { background: rgba(96, 165, 250, 0.16); color: #93C5FD; }
+.plat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .book-pill {
-  padding: 8px 9px; border-radius: 10px; border: 1px solid var(--line);
+  padding: 7px 9px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--surface-2); color: var(--ink-2); text-align: left;
   cursor: pointer; font-size: 12.5px; font-weight: 600; transition: all .14s;
   display: flex; flex-direction: column; gap: 2px;
@@ -249,6 +260,22 @@ svg { display: block; flex-shrink: 0; }
   background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
 }
 .book-pill.active .bp-num { color: var(--accent); }
+.book-pill.p-b.active {
+  background: rgba(37, 99, 235, 0.11); border-color: #2563EB; color: #1D4ED8;
+}
+.book-pill.p-b.active .bp-num { color: #1D4ED8; }
+[data-theme="noir"] .book-pill.p-b.active {
+  background: rgba(96, 165, 250, 0.18); border-color: #60A5FA; color: #93C5FD;
+}
+[data-theme="noir"] .book-pill.p-b.active .bp-num { color: #93C5FD; }
+.plat-tag-inline {
+  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 5px;
+  font-size: 11px; font-weight: 700;
+}
+.plat-tag-inline.p-a { background: rgba(180, 83, 9, 0.12); color: #9A3412; }
+.plat-tag-inline.p-b { background: rgba(37, 99, 235, 0.11); color: #1D4ED8; }
+[data-theme="noir"] .plat-tag-inline.p-a { background: rgba(251, 146, 60, 0.18); color: #FDBA74; }
+[data-theme="noir"] .plat-tag-inline.p-b { background: rgba(96, 165, 250, 0.18); color: #93C5FD; }
 .batch-pills {
   display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
 }
@@ -1187,9 +1214,23 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       state.ep = visEps[0].ep;
     }
 
-    // Populate dispatch book select
+    // Populate dispatch book select grouped by platform
     const sel = $('dispBook');
-    sel.innerHTML = state.manifest.books.map(b => `<option value="${b.id}">书${b.num} · ${esc(b.short)}</option>`).join('');
+    const groups = [];
+    const seenPlat = new Map();
+    for (const b of state.manifest.books) {
+      const pk = b.platform || 'default';
+      if (!seenPlat.has(pk)) {
+        const g = { key: pk, label: b.platformLabel || '', books: [] };
+        seenPlat.set(pk, g);
+        groups.push(g);
+      }
+      seenPlat.get(pk).books.push(b);
+    }
+    sel.innerHTML = groups.map(g => {
+      const opts = g.books.map(b => `<option value="${b.id}">书${b.num} · ${esc(b.short)}</option>`).join('');
+      return g.label ? `<optgroup label="${esc(g.label)}（${g.books.length}本）">${opts}</optgroup>` : opts;
+    }).join('');
     sel.value = state.bookId;
 
     // Default to desktop dual-pane mode if screen wide and mode wasn't explicitly changed
@@ -1227,14 +1268,37 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     }
   }
 
+  function platTone(book) {
+    const firstPlat = state.manifest?.books?.[0]?.platform || '';
+    return (book && book.platform && book.platform !== firstPlat) ? 'p-b' : 'p-a';
+  }
+
   function renderSidebar() {
     const book = curBook();
-    // Books
-    $('bookPills').innerHTML = state.manifest.books.map(b => `
-      <button type="button" class="book-pill ${b.id === book.id ? 'active' : ''}" data-bid="${b.id}">
-        <span class="bp-num">书${b.num}</span>
-        <span>${esc(b.short)}</span>
-      </button>
+    // Books grouped cleanly by platform
+    const groups = [];
+    const seen = new Map();
+    for (const b of state.manifest.books) {
+      const pk = b.platform || 'default';
+      if (!seen.has(pk)) {
+        const g = { key: pk, label: b.platformLabel || '', tone: platTone(b), books: [] };
+        seen.set(pk, g);
+        groups.push(g);
+      }
+      seen.get(pk).books.push(b);
+    }
+    $('bookPills').innerHTML = groups.map(g => `
+      <div class="plat-sec">
+        ${g.label ? `<div class="plat-sec-hdr ${g.tone}"><span>${esc(g.label)}</span><span>${g.books.length} 本</span></div>` : ''}
+        <div class="plat-grid">
+          ${g.books.map(b => `
+            <button type="button" class="book-pill ${g.tone} ${b.id === book.id ? 'active' : ''}" data-bid="${b.id}">
+              <span class="bp-num">书${b.num}</span>
+              <span>${esc(b.short)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
     `).join('');
 
     // Batches
@@ -1302,7 +1366,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const bbar = document.querySelector('.bottombar');
     if (state.mode === 'gal') {
       if (bbar) bbar.classList.add('hidden');
-      $('topBookLabel').textContent = `书${book.num} · 图库`;
+      $('topBookLabel').textContent = `${book.platformLabel ? book.platformLabel + '·' : ''}书${book.num} · 图库`;
       await loadAndRenderGallery(book);
       return;
     }
@@ -1313,7 +1377,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     state.ep = epMeta.ep;
     savePrefs();
 
-    $('topBookLabel').textContent = `书${book.num} · EP${String(epMeta.ep).padStart(2, '0')}`;
+    $('topBookLabel').textContent = `${book.platformLabel ? book.platformLabel + '·' : ''}书${book.num} · EP${String(epMeta.ep).padStart(2, '0')}`;
     updateNavButtons();
     renderEpisodeList();
 
@@ -1416,6 +1480,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const headerHtml = `
       <div class="ep-banner" style="margin-bottom:12px">
         <div class="ep-kicker">
+          ${book.platformLabel ? `<span class="plat-tag-inline ${platTone(book)}">${esc(book.platformLabel)}</span>` : ''}
           <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>全8书 533 张高清实拍资产已入库（点击图片全屏放大，点左上角菜单可切换书1–书8）</span>
         </div>
         <h1 class="ep-h1">${esc(book.title)} · ${CAT_LABELS[cat]}总览（共 ${items.length} 张 · 已通过 ${okCnt} · 需修改 ${rwCnt}）</h1>
@@ -1695,6 +1760,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const bannerHtml = `
       <div class="ep-banner">
         <div class="ep-kicker">
+          ${book.platformLabel ? `<span class="plat-tag-inline ${platTone(book)}">${esc(book.platformLabel)}</span>` : ''}
           <span>书${book.num}《${esc(book.short)}》</span>
           <span>·</span>
           <span>第${epFull.batch}批</span>
@@ -1845,7 +1911,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const batLabel = $('dispBatch').options[$('dispBatch').selectedIndex].text;
     const lines = [
       `【审稿分工邀请】${who ? who + ' 你好，麻烦帮忙审一下这部分：' : '麻烦帮忙一起审一下这部分分镜/剧本：'}`,
-      `• 负责范围：书${book.num}《${book.short}》— ${batLabel}`,
+      `• 负责范围：${book.platformLabel ? '【' + book.platformLabel + '】' : ''}书${book.num}《${book.short}》— ${batLabel}`,
       `• 剧本分镜直达：${link}`,
       `• 资产图库直达：${base}?b=${book.id}&mode=gal&cat=chars${who ? '&by=' + encodeURIComponent(who) : ''}`,
     ];
@@ -1863,7 +1929,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     for (const b of state.manifest.books) {
       const gm = b.gallery || {};
       const imgCnt = (gm.chars?.count || 0) + (gm.scenes?.count || 0) + (gm.props?.count || 0);
-      lines.push(`■ 书${b.num}《${b.title}》（100集 / 200条 · ${imgCnt}张实拍图）`);
+      lines.push(`■ ${b.platformLabel ? '【' + b.platformLabel + '】' : ''}书${b.num}《${b.title}》（100集 / 200条 · ${imgCnt}张实拍图）`);
       lines.push(`  整本剧本分镜：${base}?b=${b.id}`);
       lines.push(`  高清资产图库：${base}?b=${b.id}&mode=gal&cat=chars`);
       lines.push(`  第1-2批（EP01-26）：${base}?b=${b.id}&bat=1-2`);
