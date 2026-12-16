@@ -2285,19 +2285,26 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   function buildAllBooksDispatchTable() {
     const base = location.origin + location.pathname;
     const incPwd = $('dispIncPwd').checked;
-    const lines = ['【八本书手机审稿与资产图库总分工链接（100分钟一分钟一集版）】'];
+    const lines = ['【八本书手机审稿与资产图库总分工链接（最新版）】'];
     if (incPwd && state.passwordPlain) lines.push(`统一访问口令：${state.passwordPlain}`);
     lines.push('');
     for (const b of state.manifest.books) {
       const gm = b.gallery || {};
       const imgCnt = (gm.chars?.count || 0) + (gm.scenes?.count || 0) + (gm.props?.count || 0);
-      lines.push(`■ ${b.platformLabel ? '【' + b.platformLabel + '】' : ''}书${b.num}《${b.title}》（100集 / 200条 · ${imgCnt}张实拍图）`);
+      const epCnt = b.episodes.length;
+      const clipCnt = b.batches.reduce((s, bt) => s + bt.clipCount, 0);
+      lines.push(`■ ${b.platformLabel ? '【' + b.platformLabel + '】' : ''}书${b.num}《${b.title}》（${epCnt}集 / ${clipCnt}条 · ${imgCnt}张实拍图）`);
       lines.push(`  整本剧本分镜：${base}?b=${b.id}`);
       lines.push(`  高清资产图库：${base}?b=${b.id}&mode=gal&cat=chars`);
-      lines.push(`  第1-2批（EP01-26）：${base}?b=${b.id}&bat=1-2`);
-      lines.push(`  第3-4批（EP27-52）：${base}?b=${b.id}&bat=3-4`);
-      lines.push(`  第5-6批（EP53-76）：${base}?b=${b.id}&bat=5-6`);
-      lines.push(`  第7-8批（EP77-100）：${base}?b=${b.id}&bat=7-8`);
+      for (let i = 0; i < b.batches.length; i += 2) {
+        const b1 = b.batches[i];
+        const b2 = b.batches[i + 1];
+        if (b2) {
+          lines.push(`  第${b1.batch}-${b2.batch}批（EP${String(b1.epStart).padStart(2,'0')}-${String(b2.epEnd).padStart(2,'0')}）：${base}?b=${b.id}&bat=${b1.batch}-${b2.batch}`);
+        } else {
+          lines.push(`  第${b1.batch}批（EP${String(b1.epStart).padStart(2,'0')}-${String(b1.epEnd).padStart(2,'0')}）：${base}?b=${b.id}&bat=${b1.batch}`);
+        }
+      }
       lines.push('');
     }
     return lines.join('\n');
@@ -2751,13 +2758,35 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
   });
 
   // Dispatch Modal
+  function populateDispBatches(bid) {
+    const b = state.manifest.books.find(x => x.id === bid) || state.manifest.books[0];
+    const sel = $('dispBatch');
+    const prev = sel.value;
+    const totalB = b.batches.length;
+    const totalE = b.episodes.length;
+    const mid = Math.ceil(totalB / 2);
+    const opts = [`<option value="all">整本（第1-${totalB}批 · EP01-${totalE}）</option>`];
+    for (const bt of b.batches) {
+      opts.push(`<option value="${bt.batch}">第${bt.batch}批（EP${String(bt.epStart).padStart(2,'0')}-${String(bt.epEnd).padStart(2,'0')}）</option>`);
+    }
+    for (let i = 0; i < totalB; i += 2) {
+      const b1 = b.batches[i], b2 = b.batches[i + 1];
+      if (b2) opts.push(`<option value="${b1.batch}-${b2.batch}">第${b1.batch}-${b2.batch}批（EP${String(b1.epStart).padStart(2,'0')}-${String(b2.epEnd).padStart(2,'0')}）</option>`);
+    }
+    opts.push(`<option value="1-${mid}">前半本（第1-${mid}批 · EP01-${b.batches[mid-1].epEnd}）</option>`);
+    opts.push(`<option value="${mid+1}-${totalB}">后半本（第${mid+1}-${totalB}批 · EP${b.batches[mid].epStart}-${totalE}）</option>`);
+    sel.innerHTML = opts.join('');
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  }
   function refreshDispatchPreview() { $('dispatchPreview').textContent = buildDispatchText(); }
   $('dispatchBtn').addEventListener('click', () => {
     $('dispBook').value = state.bookId;
+    populateDispBatches(state.bookId);
     refreshDispatchPreview();
     $('dispatchModal').classList.remove('hidden');
   });
-  ['dispBook', 'dispBatch', 'dispWho', 'dispIncPwd'].forEach(id => {
+  $('dispBook').addEventListener('change', () => { populateDispBatches($('dispBook').value); refreshDispatchPreview(); });
+  ['dispBatch', 'dispWho', 'dispIncPwd'].forEach(id => {
     $(id).addEventListener('input', refreshDispatchPreview);
     $(id).addEventListener('change', refreshDispatchPreview);
   });
