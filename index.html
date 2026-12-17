@@ -360,9 +360,25 @@ svg { display: block; flex-shrink: 0; }
 .ea-mini.st-rw { border-color: var(--danger); }
 .ea-mini img { width: 116px; height: 65px; object-fit: cover; display: block; background: #1d2028; }
 .ea-mini-lbl {
-  font-size: 11px; font-weight: 600; color: var(--ink); padding: 4px 6px;
+  font-size: 11px; font-weight: 600; color: var(--ink); padding: 4px 6px 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.ea-mini-role {
+  padding: 0 6px 4px; display: flex; align-items: center;
+}
+.role-card {
+  display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 5px;
+  font-size: 10.5px; font-weight: 700; line-height: 1.38; white-space: nowrap;
+}
+.ea-mini-role .role-card { font-size: 9.5px; padding: 0 5px; border-radius: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.role-card.rk-lead { background: rgba(180,83,9,.14); color: #9A3412; border: 1px solid rgba(180,83,9,.32); }
+.role-card.rk-exec { background: rgba(37,99,235,.11); color: #1D4ED8; border: 1px solid rgba(37,99,235,.28); }
+.role-card.rk-villain { background: rgba(185,28,28,.11); color: #B91C1C; border: 1px solid rgba(185,28,28,.28); }
+.role-card.rk-ally { background: rgba(15,118,110,.11); color: #0F766E; border: 1px solid rgba(15,118,110,.26); }
+[data-theme="noir"] .role-card.rk-lead { background: rgba(251,191,36,.16); color: #FCD34D; border-color: rgba(251,191,36,.35); }
+[data-theme="noir"] .role-card.rk-exec { background: rgba(96,165,250,.16); color: #93C5FD; border-color: rgba(96,165,250,.35); }
+[data-theme="noir"] .role-card.rk-villain { background: rgba(248,113,113,.16); color: #FCA5A5; border-color: rgba(248,113,113,.35); }
+[data-theme="noir"] .role-card.rk-ally { background: rgba(45,212,191,.15); color: #5EEAD4; border-color: rgba(45,212,191,.32); }
 .clip-thumbs-row {
   display: flex; gap: 7px; overflow-x: auto; padding: 8px 12px 6px;
   border-bottom: 1px solid var(--line); background: var(--surface-2);
@@ -384,7 +400,7 @@ svg { display: block; flex-shrink: 0; }
 .ea-col-img { position: relative; aspect-ratio: 16/9; background: #1c1e24; cursor: zoom-in; overflow: hidden; }
 .ea-col-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ea-col-body { padding: 8px 10px 9px; display: flex; flex-direction: column; gap: 4px; }
-.ea-col-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+.ea-col-name { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .ea-col-desc { font-size: 11.5px; color: var(--ink-2); line-height: 1.48; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ea-col-acts { display: flex; gap: 5px; margin-top: 4px; }
 .ea-col-acts .gabtn { height: 27px; font-size: 11.5px; }
@@ -1595,7 +1611,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       if (state.galFilter === 'ok' && !isOk) return false;
       if (state.galFilter === 'rw' && !hasRw) return false;
       if (state.galFilter === 'todo' && (isOk || hasRw)) return false;
-      if (q && !(it.tag + ' ' + it.name + ' ' + it.desc + ' ' + (it.voice || '')).toLowerCase().includes(q)) return false;
+      if (q && !(it.tag + ' ' + it.name + ' ' + (it.role || '') + ' ' + it.desc + ' ' + (it.voice || '')).toLowerCase().includes(q)) return false;
       return true;
     });
     state._galFiltered = filtered;
@@ -1605,7 +1621,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       <div class="ep-banner" style="margin-bottom:12px">
         <div class="ep-kicker">
           ${book.platformLabel ? `<span class="plat-tag-inline ${platTone(book)}">${esc(book.platformLabel)}</span>` : ''}
-          <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>全8书 533 张高清实拍资产已入库（点击图片全屏放大，点左上角菜单可切换书1–书8）</span>
+          <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>全8书 540 张高清实拍资产已入库（点击图片全屏放大，点左上角菜单可切换书1–书8）</span>
         </div>
         <h1 class="ep-h1">${esc(book.title)} · ${CAT_LABELS[cat]}总览（共 ${items.length} 张 · 已通过 ${okCnt} · 需修改 ${rwCnt}）</h1>
       </div>
@@ -1621,7 +1637,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
           <button type="button" data-gf="ok" class="gal-fpill ${state.galFilter === 'ok' ? 'active' : ''}">已通过 ${okCnt}</button>
           <button type="button" data-gf="rw" class="gal-fpill ${state.galFilter === 'rw' ? 'active' : ''}">需修改 ${rwCnt}</button>
         </div>
-        <input id="galSearchInp" class="gal-search" type="search" value="${esc(state.galSearch)}" placeholder="搜姓名/编号/衣服…">
+        <input id="galSearchInp" class="gal-search" type="search" value="${esc(state.galSearch)}" placeholder="搜姓名/身份/编号/衣服…">
       </div>
     `;
 
@@ -1639,7 +1655,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
             ${it.clips ? `<span class="gappear">出场 ${it.clips} 条 · 首现 V${String(it.firstV).padStart(3, '0')}</span>` : ''}
           </div>
           <div class="gbody">
-            <div class="gname">${it.id}. ${esc(it.name)}</div>
+            <div class="gname" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>${it.id}. ${esc(it.name)}</span>${it.role ? `<span class="role-card rk-${esc(it.roleKind || 'ally')}">${esc(it.role)}</span>` : ''}</div>
             ${it.desc ? `<div class="gdesc">${esc(it.desc)}</div>` : ''}
             ${it.voice ? `<div class="gvoice"><strong>音色：</strong>${esc(it.voice)}</div>` : ''}
             ${renderInlineNotes(ns)}
@@ -1674,7 +1690,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const k = galKey(meta.bookId, cat, it.tag);
     const ns = getAssetNotes(meta.bookId, cat, it.tag);
     const isOk = !ns.length && !!state.galOkMap[k];
-    $('lbTitle').textContent = `书${meta.bookId.slice(1)}《${meta.bookShort}》 · ${CAT_LABELS[cat]} @${it.tag}`;
+    $('lbTitle').textContent = `书${meta.bookId.slice(1)}《${meta.bookShort}》 · ${CAT_LABELS[cat]} @${it.tag}${it.role ? ' [' + it.role + ']' : ''}`;
     $('lbCounter').textContent = `${idx + 1} / ${list.length}`;
     $('lbImg').src = it.img;
     $('lbInfo').innerHTML = `<strong>外观/空间：</strong>${esc(it.desc || '见图')}`
@@ -1997,6 +2013,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
             return `<div class="ea-mini ${stCls}" data-clb-v="${cr.vn}" data-clb-i="${idx}" title="点击放大 @${esc(it.tag)}">
               <img src="${it.img}" loading="lazy" alt="${esc(it.tag)}">
               <div class="ea-mini-lbl">@${esc(it.tag)}</div>
+              ${it.role ? `<div class="ea-mini-role"><span class="role-card rk-${esc(it.roleKind || 'ally')}">${esc(it.role)}</span></div>` : ''}
             </div>`;
           }).join('');
         }
@@ -2020,6 +2037,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
               return `<div class="ea-mini ${stCls}" data-ep-lb="${idx}">
                 <img src="${it.img}" loading="lazy" alt="${esc(it.tag)}">
                 <div class="ea-mini-lbl">@${esc(it.tag)}</div>
+                ${it.role ? `<div class="ea-mini-role"><span class="role-card rk-${esc(it.roleKind || 'ally')}">${esc(it.role)}</span></div>` : ''}
               </div>`;
             }).join('')}</div>
           </div>`;
@@ -2052,7 +2070,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
                 <span class="gbadge">@${esc(it.tag)}</span>
               </div>
               <div class="ea-col-body">
-                <div class="ea-col-name">${it.id}. ${esc(it.name)}</div>
+                <div class="ea-col-name"><span>${it.id}. ${esc(it.name)}</span>${it.role ? `<span class="role-card rk-${esc(it.roleKind || 'ally')}">${esc(it.role)}</span>` : ''}</div>
                 ${it.desc ? `<div class="ea-col-desc">${esc(it.desc)}</div>` : ''}
                 ${it.voice ? `<div class="gvoice" style="font-size:11px;padding:4px 6px"><strong>音色：</strong>${esc(it.voice)}</div>` : ''}
                 ${renderInlineNotes(ns)}
