@@ -2237,7 +2237,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     for (const [k, arr] of Object.entries(grouped)) {
       lines.push('');
       lines.push(`■ ${k}（共 ${arr.length} 条）`);
-      arr.sort((a, b) => (a.assetTag ? -1 : 1) - (b.assetTag ? -1 : 1) || (a.ep - b.ep) || (a.clip - b.clip) || (a.shot - b.shot));
+      arr.sort((a, b) => (a.assetTag ? -1 : 1) - (b.assetTag ? -1 : 1) || (a.ep - b.ep) || String(a.clip).localeCompare(String(b.clip), undefined, { numeric: true }) || (a.shot - b.shot));
       for (const n of arr) {
         let loc;
         if (n.assetTag) {
