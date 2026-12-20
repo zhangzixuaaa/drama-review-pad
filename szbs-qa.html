@@ -175,7 +175,7 @@ a{color:var(--accent);text-decoration:none;}
     <div class="top-row">
       <div class="brand">
         <h1>傻子不傻 · 质检与补桥看板</h1>
-        <p id="subLine">V01–V245 全 259 条｜剧情补桥 + 灾难硬伤</p>
+        <p id="subLine">V01–V245 全 259 条｜按秒补丁 0.7 积分/秒</p>
       </div>
       <a class="jump-b9" href="./?b=B9" id="b9Link" style="display:none">剧本库</a>
       <button class="icon-btn" id="themeBtn" title="切换深浅色">◐</button>
@@ -191,7 +191,7 @@ a{color:var(--accent);text-decoration:none;}
   <div class="container" id="main"></div>
 
   <div class="bbar">
-    <div class="bbar-info">已勾选 <b id="selCnt">0</b> 项（自动存本机）</div>
+    <div class="bbar-info" id="selInfo">已勾选 <b id="selCnt">0</b> 项（自动存本机）</div>
     <button class="bbar-btn sec" id="clearSelBtn">清空</button>
     <button class="bbar-btn" id="exportBtn">复制回执</button>
   </div>
@@ -308,25 +308,45 @@ function toggleSel(id, label){
   if(card) card.classList.toggle('checked', !!SEL[id]);
   if(chk){ chk.classList.toggle('on', !!SEL[id]); chk.textContent = SEL[id]?'✓':''; }
 }
-function updateSelBar(){ $('selCnt').textContent = Object.keys(SEL).length; }
+function calcSelTotals(){
+  let sec = 0, cnt = 0;
+  const map = {};
+  if(DATA){
+    DATA.defects.forEach(d=>{ map[d.id] = d.estSec || 0; });
+    DATA.slices.forEach(sl=>sl.bridges.forEach(b=>{ map[b.id] = b.estSec || 0; }));
+  }
+  Object.keys(SEL).forEach(k=>{ cnt++; sec += (map[k] || 0); });
+  return {cnt, sec, pts: (sec * 0.7).toFixed(1)};
+}
+function updateSelBar(){
+  const t = calcSelTotals();
+  const info = $('selInfo');
+  if(!info) return;
+  if(t.sec > 0){
+    info.innerHTML = `已选 <b>${t.cnt}</b> 项 · 约 <b>${t.sec}s</b> ≈ <b>${t.pts}</b> 积分`;
+  } else {
+    info.innerHTML = `已勾选 <b>${t.cnt}</b> 项（自动存本机）`;
+  }
+}
 $('clearSelBtn').onclick = ()=>{
   if(!Object.keys(SEL).length) return toast('当前没有勾选项');
   if(confirm('清空全部已勾选项？')){ SEL={}; saveSel(); render(); toast('已清空'); }
 };
 $('exportBtn').onclick = ()=>{
   const ks = Object.keys(SEL);
+  const t = calcSelTotals();
   const defs = ks.filter(k=>k.startsWith('DF_')).map(k=>'- '+SEL[k]);
   const brs = ks.filter(k=>k.startsWith('BR_')).map(k=>'- '+SEL[k]);
   const zrs = ks.filter(k=>k.startsWith('ZR_')).map(k=>'- '+SEL[k]);
   const exs = ks.filter(k=>k.startsWith('EX_')).map(k=>'- '+SEL[k]);
   const out = [
-    `《傻子不傻》手机看板拍板回执（共 ${ks.length} 项）`,
+    `《傻子不傻》手机看板拍板回执（共 ${ks.length} 项${t.sec>0?`｜预估约 ${t.sec}s ≈ ${t.pts} 积分，按 0.7 积分/秒`:''}）`,
     '',
     ...(zrs.length?[`【0积分剪辑清障 (${zrs.length})】`,...zrs,'']:[]),
     ...(exs.length?[`【已补 -B 桥处理 (${exs.length})】`,...exs,'']:[]),
-    ...(defs.length?[`【灾难硬伤补镜 (${defs.length})】`,...defs,'']:[]),
+    ...(defs.length?[`【灾难硬伤补丁 (${defs.length})】`,...defs,'']:[]),
     ...(brs.length?[`【剧情补桥与对话 (${brs.length})】`,...brs,'']:[]),
-    ks.length?'':'（暂无勾选项：你可以先去「硬伤 / 补桥」页点左上角方框勾选，或直接回复 Tier 0 / A / B / C）'
+    ks.length?'':'（暂无勾选项：你可以先去「硬伤 / 补桥」页点左上角方框勾选，或直接回复 Tier 0 / ① / ② / ③ / ④）'
   ].join('\n');
   $('expTa').value = out;
   $('expModal').classList.add('open');
@@ -392,7 +412,15 @@ function renderOverview(){
       <div class="card-body"><p>${esc(o.note)}</p></div>
     </div>`).join('')}
 
-  <div class="sec-title">分档预算路线图<span class="sub">同场 2–3 段打包省一半</span></div>
+  <div class="sec-title">官方按秒单价速查<span class="sub"><code>${esc(m.modelName)}</code> · 最低 5s</span></div>
+  <div class="card">
+    <div class="badges" style="margin-top:0">
+      ${(DATA.priceGrid||[]).map(p=>`<span class="bdg bdg-nt">${p.sec}s = <strong>${p.pts}</strong></span>`).join('')}
+    </div>
+    <div class="card-body" style="margin-top:6px"><p>支持整数 <strong>5–45 秒</strong> 按秒计费（<strong>0.7 积分/秒</strong>，单位：积分），无需硬凑 30s 打包；在「硬伤 / 补桥」页勾选时，底部会<strong>实时合计总秒数与预估积分</strong>。正式提交前仍先走实时报价确认。</p></div>
+  </div>
+
+  <div class="sec-title">按秒补丁预算路线图<span class="sub">0.7 积分/秒</span></div>
   ${DATA.tiers.map(t=>`
     <div class="card tier-card ${t.color}">
       <div class="card-h">
@@ -480,7 +508,7 @@ function defectCardsHtml(list){
       <div class="badges">
         <span class="bdg ${catCls}">${esc(d.cat)}</span>
         <span class="bdg bdg-nt">${esc(d.part)}</span>
-        ${d.isZeroOpt?'<span class="bdg bdg-ok">优先0积分裁帧</span>':''}
+        ${d.isZeroOpt?'<span class="bdg bdg-ok">优先0积分裁帧</span>':`<span class="bdg bdg-ac">约 ${d.estSec}s · ${d.estPts} 积分</span>`}
         <span class="bdg bdg-bl">${esc(d.status)}</span>
       </div>
       <div class="card-body">
@@ -574,6 +602,7 @@ function bridgeListHtml(){
           <span class="bdg bdg-${cls}">${esc(b.level)}</span>
           <span class="bdg bdg-nt">${esc(b.seam)}</span>
           ${b.dur?`<span class="bdg bdg-bl">${esc(b.dur)}</span>`:''}
+          <span class="bdg bdg-ac">≈${b.estSec}s · ${b.estPts} 积分</span>
         </div>
         <div class="card-body">${mdBlock(b.body)}</div>
         ${b.dialogues.length?`<div class="dlg-box"><div class="dlg-lbl">设计短句对话（${b.dialogues.length} 句）</div>${b.dialogues.map(d=>`<div class="dlg-line">${esc(d)}</div>`).join('')}</div>`:''}
