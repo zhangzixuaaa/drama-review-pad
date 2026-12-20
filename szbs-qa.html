@@ -175,7 +175,7 @@ a{color:var(--accent);text-decoration:none;}
     <div class="top-row">
       <div class="brand">
         <h1>傻子不傻 · 质检与补桥看板</h1>
-        <p id="subLine">V01–V245 全 259 条｜按秒补丁 0.7 积分/秒</p>
+        <p id="subLine">284 条在盘｜P01–P18 + R01–R07 已完结｜0.7 积分/秒</p>
       </div>
       <a class="jump-b9" href="./?b=B9" id="b9Link" style="display:none">剧本库</a>
       <button class="icon-btn" id="themeBtn" title="切换深浅色">◐</button>
@@ -403,7 +403,7 @@ function renderOverview(){
     <div class="kpi p0"><div class="val">${m.totalDefects} 处</div><div class="lbl">片内硬伤 + 缺整场（均已核原图）</div></div>
     <div class="kpi"><div class="val">${m.totalSeams} 道</div><div class="lbl">接缝全审｜补桥块 ${m.totalBridges}（P0 ${m.p0Bridges}）</div></div>
   </div>
-  <div class="note-tip" style="margin-top:10px">口径：<b>剧情连贯与对话补齐第一，极少数灾难硬伤第二；错字与小穿帮全部忽略。</b> 全季零改动、未提交生视频，勾选后点底部「复制回执」即可发回拍板。</div>
+  <div class="note-tip" style="margin-top:10px;border:1px solid var(--ok);background:var(--ok-bg);color:var(--ink)"><strong>✅ 最新进度（已落盘）：</strong>${esc(m.donePatchesSummary||'')}｜预计成片 <strong>${esc(m.runtimeEst||'')}</strong>｜全季 <strong>${m.audioPeakClipCount||102}</strong> 条峰值 ≥ -0.2dB，剪映总轨须统一 <strong>-14 LUFS / -1.5 dBTP</strong>。下方清单保留历史全量记录供随时查阅；目前尚余 <strong>${m.remainingMediumCount||27} 处</strong>中度背景/战果硬伤可按需选补。</div>
 
   <div class="sec-title">开头三选一定稿建议</div>
   ${DATA.openingPick.map(o=>`
