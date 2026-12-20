@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="ivory">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>傻子不傻 · 全季质检与补桥手机看板</title>
+<style>
+:root{
+  --bg:#f6f3ee;--surface:#fffdf9;--surface-2:#efeae2;--line:#e3dcd1;--line-2:#d2c8b8;
+  --ink:#1f1d1a;--ink-2:#544e45;--ink-3:#857d72;
+  --accent:#b45309;--accent-soft:rgba(180,83,9,.11);
+  --p0:#b91c1c;--p0-bg:rgba(185,28,28,.10);
+  --p1:#a16207;--p1-bg:rgba(161,98,7,.11);
+  --ok:#047857;--ok-bg:rgba(4,120,87,.11);
+  --blue:#1d4ed8;--blue-bg:rgba(29,78,216,.10);
+  --shadow:0 2px 10px rgba(31,29,26,.06);
+  --radius:14px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+[data-theme="noir"]{
+  --bg:#121316;--surface:#1a1c21;--surface-2:#23262d;--line:#2d313a;--line-2:#3d424e;
+  --ink:#f1ede6;--ink-2:#b7b0a5;--ink-3:#7f7a70;
+  --accent:#f59e0b;--accent-soft:rgba(245,158,11,.16);
+  --p0:#f87171;--p0-bg:rgba(248,113,113,.16);
+  --p1:#fbbf24;--p1-bg:rgba(251,191,36,.15);
+  --ok:#34d399;--ok-bg:rgba(52,211,153,.15);
+  --blue:#60a5fa;--blue-bg:rgba(96,165,250,.16);
+  --shadow:0 4px 16px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.55;overscroll-behavior-y:none;}
+button,input,textarea{font:inherit;color:inherit;}
+a{color:var(--accent);text-decoration:none;}
+
+/* Lock gate */
+#gate{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.gate-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 22px;box-shadow:var(--shadow);text-align:center;}
+.gate-icon{width:52px;height:52px;margin:0 auto 12px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;}
+.gate-title{font-size:19px;font-weight:800;margin:0 0 6px;}
+.gate-sub{font-size:13px;color:var(--ink-2);margin:0 0 18px;}
+.gate-inp{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--bg);padding:0 14px;font-size:16px;text-align:center;outline:none;margin-bottom:12px;}
+.gate-inp:focus{border-color:var(--accent);}
+.gate-btn{width:100%;height:46px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:700;cursor:pointer;}
+.gate-err{color:var(--p0);font-size:12.5px;margin-top:10px;min-height:18px;}
+.gate-tip{font-size:11.5px;color:var(--ink-3);margin-top:14px;line-height:1.5;}
+
+/* App shell */
+#app{display:none;min-height:100dvh;padding-bottom:calc(82px + var(--safe-b));}
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 12px 8px;}
+.top-row{display:flex;align-items:center;gap:8px;}
+.brand{flex:1;min-width:0;}
+.brand h1{font-size:15.5px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.brand p{font-size:11px;color:var(--ink-3);margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;flex:none;}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;background:var(--surface-2);padding:3px;border-radius:11px;}
+.tab-btn{height:34px;border:0;border-radius:8px;background:transparent;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;white-space:nowrap;}
+.tab-btn.active{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.09);}
+
+.container{max-width:780px;margin:0 auto;padding:12px;}
+.sec-title{font-size:14px;font-weight:800;margin:16px 2px 8px;display:flex;align-items:center;gap:6px;color:var(--ink);}
+.sec-title:first-child{margin-top:4px;}
+.sec-title .sub{font-size:11.5px;font-weight:500;color:var(--ink-3);margin-left:auto;}
+
+/* Hero stats */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);}
+.kpi .val{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.15;}
+.kpi .lbl{font-size:11.5px;color:var(--ink-3);margin-top:3px;}
+.kpi.p0 .val{color:var(--p0);}
+.kpi.ok .val{color:var(--ok);}
+.kpi.ac .val{color:var(--accent);}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px;margin-bottom:9px;box-shadow:var(--shadow);}
+.card.checked{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow);}
+.card-h{display:flex;align-items:flex-start;gap:8px;}
+.chk{width:22px;height:22px;border-radius:6px;border:1.8px solid var(--line-2);background:var(--bg);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;cursor:pointer;margin-top:1px;}
+.chk.on{background:var(--accent);border-color:var(--accent);}
+.card-htext{flex:1;min-width:0;font-size:14px;font-weight:750;line-height:1.4;word-break:break-word;}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.bdg{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;line-height:1.35;white-space:nowrap;}
+.bdg-p0{background:var(--p0-bg);color:var(--p0);}
+.bdg-p1{background:var(--p1-bg);color:var(--p1);}
+.bdg-ok{background:var(--ok-bg);color:var(--ok);}
+.bdg-ac{background:var(--accent-soft);color:var(--accent);}
+.bdg-bl{background:var(--blue-bg);color:var(--blue);}
+.bdg-nt{background:var(--surface-2);color:var(--ink-2);}
+.card-body{font-size:13.2px;color:var(--ink-2);margin-top:8px;line-height:1.6;word-break:break-word;}
+.card-body p{margin:4px 0;}
+.card-body strong{color:var(--ink);}
+.card-body ul{margin:4px 0;padding-left:18px;}
+.card-body code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--surface-2);padding:1px 4px;border-radius:4px;color:var(--ink);}
+
+/* Dialogue bubbles */
+.dlg-box{margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:8px 10px;}
+.dlg-lbl{font-size:10.5px;font-weight:700;color:var(--accent);margin-bottom:4px;letter-spacing:.03em;}
+.dlg-line{font-size:13px;color:var(--ink);padding:3px 0;border-bottom:1px dashed var(--line);line-height:1.45;}
+.dlg-line:last-child{border-bottom:0;}
+
+.card-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;}
+.act-btn{height:31px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+.act-btn.primary{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent);}
+.act-btn:active{transform:scale(.97);}
+
+/* Filters & search */
+.sticky-filter{position:sticky;top:98px;z-index:30;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);padding:8px 0 6px;margin:-4px 0 8px;border-bottom:1px solid var(--line);}
+.search-row{display:flex;gap:6px;margin-bottom:7px;}
+.search-inp{flex:1;height:36px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);padding:0 11px;font-size:13.5px;outline:none;min-width:0;}
+.search-inp:focus{border-color:var(--accent);}
+.pills{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none;}
+.pills::-webkit-scrollbar{display:none;}
+.pill{height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:12px;font-weight:650;color:var(--ink-2);white-space:nowrap;cursor:pointer;flex:none;}
+.pill.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.submode{display:inline-flex;background:var(--surface-2);padding:2px;border-radius:9px;gap:2px;flex:none;}
+.submode button{height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer;}
+.submode button.active{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+
+/* Collapsible slice header */
+.slice-hdr{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface-2);border-radius:11px;margin:12px 0 7px;cursor:pointer;border:1px solid var(--line);}
+.slice-hdr b{font-size:13.5px;font-family:ui-monospace,Consolas,monospace;}
+.slice-hdr .meta{font-size:11.5px;color:var(--ink-3);margin-left:auto;}
+.tier-card{border-left:4px solid var(--accent);}
+.tier-card.ok{border-left-color:var(--ok);}
+.tier-card.p0{border-left-color:var(--p0);}
+.tier-card.p1{border-left-color:var(--p1);}
+
+.top5-item{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--ink-2);}
+.top5-item:last-child{border-bottom:0;}
+.top5-num{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:12px;flex:none;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+
+/* Seam compact list */
+.seam-row{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;background:var(--surface);border:1px solid var(--line);border-radius:11px;margin-bottom:6px;font-size:12.8px;}
+.seam-code{font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:800;min-width:96px;flex:none;}
+.seam-desc{flex:1;color:var(--ink-2);line-height:1.45;word-break:break-word;}
+
+/* Bottom selection bar */
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:8px 12px calc(8px + var(--safe-b));background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;}
+.bbar-info{flex:1;font-size:12.5px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bbar-info b{color:var(--accent);}
+.bbar-btn{height:38px;padding:0 15px;border:0;border-radius:11px;background:var(--accent);color:#fff;font-size:13px;font-weight:750;cursor:pointer;white-space:nowrap;}
+.bbar-btn.sec{background:var(--surface-2);color:var(--ink);border:1px solid var(--line-2);}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:14px;}
+.modal-bg.open{display:flex;}
+.modal{width:100%;max-width:560px;max-height:88dvh;background:var(--surface);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 36px rgba(0,0,0,.4);}
+.modal-h{display:flex;align-items:center;gap:8px;}
+.modal-h b{flex:1;font-size:15px;}
+.modal-body{overflow:auto;flex:1;}
+.proof-img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;background:#000;}
+.exp-ta{width:100%;min-height:220px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);padding:10px;font-size:12.5px;line-height:1.5;font-family:ui-monospace,Consolas,monospace;}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#1f1d1a;color:#fff;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:650;z-index:99;opacity:0;pointer-events:none;transition:opacity .18s;}
+.toast.show{opacity:1;}
+.empty{text-align:center;padding:30px 14px;color:var(--ink-3);font-size:13px;}
+.count-line{font-size:11.5px;color:var(--ink-3);margin:0 2px 8px;}
+.jump-b9{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 9px;border-radius:7px;background:var(--ok-bg);color:var(--ok);font-weight:700;}
+.note-tip{font-size:12px;color:var(--ink-3);background:var(--surface-2);padding:9px 11px;border-radius:10px;line-height:1.5;margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div id="gate" style="display:none">
+  <div class="gate-card">
+    <div class="gate-icon">傻</div>
+    <h2 class="gate-title">傻子不傻 · 全季质检看板</h2>
+    <p class="gate-sub">AES-256-GCM 加密保护 · 与审稿站共用同一口令</p>
+    <input id="pwInp" class="gate-inp" type="password" placeholder="请输入访问口令" autocomplete="current-password">
+    <button id="pwBtn" class="gate-btn">解锁进入看板</button>
+    <div id="pwErr" class="gate-err"></div>
+    <div class="gate-tip">支持手机 4G/5G/微信直接查看<br>可勾选待补项并一键复制回执发回对话</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="top-row">
+      <div class="brand">
+        <h1>傻子不傻 · 质检与补桥看板</h1>
+        <p id="subLine">V01–V245 全 259 条｜剧情补桥 + 灾难硬伤</p>
+      </div>
+      <a class="jump-b9" href="./?b=B9" id="b9Link" style="display:none">剧本库</a>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色">◐</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview">总览</button>
+      <button class="tab-btn" data-tab="defects" id="tabDef">硬伤</button>
+      <button class="tab-btn" data-tab="bridges" id="tabBr">补桥</button>
+      <button class="tab-btn" data-tab="cards" id="tabCard">角标</button>
+    </div>
+  </div>
+
+  <div class="container" id="main"></div>
+
+  <div class="bbar">
+    <div class="bbar-info">已勾选 <b id="selCnt">0</b> 项（自动存本机）</div>
+    <button class="bbar-btn sec" id="clearSelBtn">清空</button>
+    <button class="bbar-btn" id="exportBtn">复制回执</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="proofModal">
+  <div class="modal">
+    <div class="modal-h">
+      <b id="proofTitle">原图复核</b>
+      <button class="icon-btn" onclick="closeModal('proofModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <img id="proofImg" class="proof-img" alt="proof">
+      <div id="proofDesc" class="card-body" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="expModal">
+  <div class="modal">
+    <div class="modal-h">
+      <b>复制勾选回执发回拍板</b>
+      <button class="icon-btn" onclick="closeModal('expModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="expTa" class="exp-ta" readonly></textarea>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="bbar-btn" style="flex:1" id="copyExpBtn">一键复制</button>
+      <button class="bbar-btn sec" onclick="closeModal('expModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MODE = "ONLINE"; // "OFFLINE" or "ONLINE"
+const INLINE_DATA = null;
+const INLINE_THUMBS = null;
+
+let DATA = null;
+let THUMBS = null;
+let AES_KEY = null;
+let thumbsLoading = false;
+let activeTab = 'overview';
+let brSubMode = 'bridges'; // 'bridges' or 'seams'
+let defFilter = { part:'ALL', cat:'ALL', q:'' };
+let brFilter = { bucket:'ALL', lvl:'ALL', q:'' };
+let cardFilter = { part:'ALL', q:'' };
+const SEL_KEY = 'szbs_qa_sel_v1';
+let SEL = {};
+try { SEL = JSON.parse(localStorage.getItem(SEL_KEY)||'{}') || {}; } catch(e){}
+
+const $ = id => document.getElementById(id);
+function saveSel(){ try{ localStorage.setItem(SEL_KEY, JSON.stringify(SEL)); }catch(e){} updateSelBar(); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),1700); }
+function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function mdInline(s){
+  let h = esc(s);
+  h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
+  h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  h = h.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  h = h.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+  return h;
+}
+function mdBlock(s){
+  if(!s) return '';
+  return s.split(/\n+/).map(ln=>{
+    ln = ln.trim();
+    if(!ln) return '';
+    if(/^[-*]\s+/.test(ln)) return '<p>• ' + mdInline(ln.replace(/^[-*]\s+/,'')) + '</p>';
+    return '<p>' + mdInline(ln) + '</p>';
+  }).join('');
+}
+function copyText(txt, okMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast(okMsg||'已复制')).catch(()=>fallbackCopy(txt, okMsg));
+  } else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg){
+  const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast(okMsg||'已复制'); }catch(e){ toast('请长按复制'); }
+  document.body.removeChild(ta);
+}
+function closeModal(id){ $(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
+
+/* Theme */
+const savedTheme = localStorage.getItem('szbs_qa_theme');
+if(savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+$('themeBtn').onclick = ()=>{
+  const cur = document.documentElement.getAttribute('data-theme')==='noir'?'ivory':'noir';
+  document.documentElement.setAttribute('data-theme', cur);
+  localStorage.setItem('szbs_qa_theme', cur);
+};
+
+/* Tabs */
+document.querySelectorAll('.tab-btn').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    activeTab = b.dataset.tab;
+    render();
+    window.scrollTo({top:0, behavior:'instant'});
+  };
+});
+
+function toggleSel(id, label){
+  if(SEL[id]) delete SEL[id]; else SEL[id] = label;
+  saveSel();
+  const card = document.querySelector(`[data-sel-card="${CSS.escape(id)}"]`);
+  const chk = document.querySelector(`[data-sel-chk="${CSS.escape(id)}"]`);
+  if(card) card.classList.toggle('checked', !!SEL[id]);
+  if(chk){ chk.classList.toggle('on', !!SEL[id]); chk.textContent = SEL[id]?'✓':''; }
+}
+function updateSelBar(){ $('selCnt').textContent = Object.keys(SEL).length; }
+$('clearSelBtn').onclick = ()=>{
+  if(!Object.keys(SEL).length) return toast('当前没有勾选项');
+  if(confirm('清空全部已勾选项？')){ SEL={}; saveSel(); render(); toast('已清空'); }
+};
+$('exportBtn').onclick = ()=>{
+  const ks = Object.keys(SEL);
+  const defs = ks.filter(k=>k.startsWith('DF_')).map(k=>'- '+SEL[k]);
+  const brs = ks.filter(k=>k.startsWith('BR_')).map(k=>'- '+SEL[k]);
+  const zrs = ks.filter(k=>k.startsWith('ZR_')).map(k=>'- '+SEL[k]);
+  const exs = ks.filter(k=>k.startsWith('EX_')).map(k=>'- '+SEL[k]);
+  const out = [
+    `《傻子不傻》手机看板拍板回执（共 ${ks.length} 项）`,
+    '',
+    ...(zrs.length?[`【0积分剪辑清障 (${zrs.length})】`,...zrs,'']:[]),
+    ...(exs.length?[`【已补 -B 桥处理 (${exs.length})】`,...exs,'']:[]),
+    ...(defs.length?[`【灾难硬伤补镜 (${defs.length})】`,...defs,'']:[]),
+    ...(brs.length?[`【剧情补桥与对话 (${brs.length})】`,...brs,'']:[]),
+    ks.length?'':'（暂无勾选项：你可以先去「硬伤 / 补桥」页点左上角方框勾选，或直接回复 Tier 0 / A / B / C）'
+  ].join('\n');
+  $('expTa').value = out;
+  $('expModal').classList.add('open');
+};
+$('copyExpBtn').onclick = ()=> copyText($('expTa').value, '已复制回执，可粘贴发回对话');
+
+/* Crypto (matches drama-review-pad index.html byte-for-byte) */
+function b64ToBytes(b64){
+  const bin = atob(b64); const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function deriveAesKey(pw, saltB64, iters){
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:b64ToBytes(saltB64), iterations:iters, hash:'SHA-256'}, baseKey, {name:'AES-GCM', length:256}, false, ['decrypt']);
+}
+async function decryptEncJson(url, key){
+  const res = await fetch(url, {cache:'no-cache'});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const buf = new Uint8Array(await res.arrayBuffer());
+  const iv = buf.slice(0,12), ct = buf.slice(12);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+async function openProof(vid, title, desc){
+  $('proofTitle').textContent = title;
+  $('proofDesc').innerHTML = mdBlock(desc);
+  $('proofImg').removeAttribute('src');
+  $('proofModal').classList.add('open');
+  if(!THUMBS){
+    if(MODE==='OFFLINE'){ THUMBS = INLINE_THUMBS || {}; }
+    else {
+      if(thumbsLoading) return;
+      thumbsLoading = true;
+      toast('正在解密加载原图包…');
+      try{ THUMBS = await decryptEncJson('./data/szbs_qa_thumbs.enc', AES_KEY); }
+      catch(e){ toast('原图包加载失败'); thumbsLoading=false; return; }
+      thumbsLoading = false;
+    }
+  }
+  if(THUMBS && THUMBS[vid]) $('proofImg').src = THUMBS[vid];
+  else toast('暂无该条缩略图');
+}
+
+/* Renderers */
+function renderOverview(){
+  const m = DATA.meta;
+  let html = `
+  <div class="kpi-grid">
+    <div class="kpi ac"><div class="val">${m.totalMp4} 条</div><div class="lbl">正片 ${m.mainClips} + 桥 ${m.existingBridges} + 备选 ${m.altOpenings}｜${m.spentCredits} 积分</div></div>
+    <div class="kpi ok"><div class="val">0 异常</div><div class="lbl">${m.signalHealth}｜ASR 26/26 全过</div></div>
+    <div class="kpi p0"><div class="val">${m.totalDefects} 处</div><div class="lbl">片内硬伤 + 缺整场（均已核原图）</div></div>
+    <div class="kpi"><div class="val">${m.totalSeams} 道</div><div class="lbl">接缝全审｜补桥块 ${m.totalBridges}（P0 ${m.p0Bridges}）</div></div>
+  </div>
+  <div class="note-tip" style="margin-top:10px">口径：<b>剧情连贯与对话补齐第一，极少数灾难硬伤第二；错字与小穿帮全部忽略。</b> 全季零改动、未提交生视频，勾选后点底部「复制回执」即可发回拍板。</div>
+
+  <div class="sec-title">开头三选一定稿建议</div>
+  ${DATA.openingPick.map(o=>`
+    <div class="card">
+      <div class="card-h"><div class="card-htext"><code>${esc(o.code)}</code></div><span class="bdg bdg-${o.cls}">${esc(o.tag)}</span></div>
+      <div class="card-body"><p>${esc(o.note)}</p></div>
+    </div>`).join('')}
+
+  <div class="sec-title">分档预算路线图<span class="sub">同场 2–3 段打包省一半</span></div>
+  ${DATA.tiers.map(t=>`
+    <div class="card tier-card ${t.color}">
+      <div class="card-h">
+        <div class="card-htext">${esc(t.id)} · ${esc(t.name)}</div>
+        <span class="bdg bdg-ac">${esc(t.credits)}</span>
+      </div>
+      <div class="badges"><span class="bdg bdg-nt">${esc(t.clips)}</span></div>
+      <div class="card-body"><p>${esc(t.desc)}</p></div>
+    </div>`).join('')}
+
+  <div class="sec-title">已补 11 条 -B 桥复核结果<span class="sub">不重复花钱</span></div>
+  ${DATA.existingBridges.map(b=>{
+    const id='EX_'+b.vid, on=!!SEL[id];
+    const cls = b.state==='OK'?'ok':(b.state==='TRIM'?'p1':'p0');
+    const stTxt = b.state==='OK'?'直接保留':(b.state==='TRIM'?'0积分裁/调序':'需返修');
+    return `<div class="card ${on?'checked':''}" data-sel-card="${esc(id)}">
+      <div class="card-h">
+        <div class="chk ${on?'on':''}" data-sel-chk="${esc(id)}" onclick="toggleSel('${esc(id)}','${esc(b.vid+' ('+stTxt+')')}')">${on?'✓':''}</div>
+        <div class="card-htext"><code>${esc(b.vid)}</code> → ${esc(b.seam)}</div>
+        <span class="bdg bdg-${cls}">${stTxt}</span>
+      </div>
+      <div class="card-body">
+        <p><strong>剧情：</strong>${mdInline(b.plot)}</p>
+        <p><strong>画面：</strong>${mdInline(b.visual)}</p>
+        <p><strong>动作：</strong>${mdInline(b.action)}</p>
+      </div>
+      ${b.hasProof?`<div class="card-actions"><button class="act-btn primary" onclick='openProof(${JSON.stringify(b.vid)},${JSON.stringify(b.vid+" 原图复核")},${JSON.stringify(b.visual)})'>看原图</button></div>`:''}
+    </div>`;
+  }).join('')}
+
+  <div class="sec-title">10 处 0 积分剪辑清障<span class="sub">剪映立做</span></div>
+  ${DATA.zeroTrims.map((z,i)=>{
+    const id='ZR_'+z.vid, on=!!SEL[id];
+    return `<div class="card ${on?'checked':''}" data-sel-card="${esc(id)}">
+      <div class="card-h">
+        <div class="chk ${on?'on':''}" data-sel-chk="${esc(id)}" onclick="toggleSel('${esc(id)}','${esc(z.vid+' '+z.sec)}')">${on?'✓':''}</div>
+        <div class="card-htext"><code>${esc(z.vid)}</code> · ${esc(z.sec)}</div>
+        <span class="bdg bdg-ok">${esc(z.part)}</span>
+      </div>
+      <div class="card-body"><p>${esc(z.desc)}</p></div>
+    </div>`;
+  }).join('')}
+
+  <div class="sec-title">推荐先做 Top 5 顺序</div>
+  <div class="card">
+    ${DATA.top5.map((t,i)=>`<div class="top5-item"><div class="top5-num">${i+1}</div><div>${esc(t)}</div></div>`).join('')}
+  </div>`;
+  return html;
+}
+
+function renderDefects(){
+  const q = defFilter.q.trim().toLowerCase();
+  const list = DATA.defects.filter(d=>{
+    if(defFilter.part!=='ALL' && d.part!==defFilter.part) return false;
+    if(defFilter.cat!=='ALL'){
+      if(defFilter.cat==='ZERO'){ if(!d.isZeroOpt) return false; }
+      else if(d.cat!==defFilter.cat) return false;
+    }
+    if(q && !(d.where+d.evidence+d.fix+d.vid).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  return `
+  <div class="sticky-filter">
+    <div class="search-row">
+      <input class="search-inp" placeholder="搜编号 / 克隆 / 双胞胎 / 穿帮…" value="${esc(defFilter.q)}" oninput="defFilter.q=this.value;renderDefectList()">
+    </div>
+    <div class="pills" style="margin-bottom:5px">
+      ${[['ALL','全季'],['V01-V100','V01–V100'],['V101-V245','V101–V245']].map(([v,l])=>`<button class="pill ${defFilter.part===v?'active':''}" onclick="defFilter.part='${v}';render()">${l}</button>`).join('')}
+      ${[['ALL','全类型'],['克隆·畸变·穿帮','克隆·穿帮'],['缺动作·战果','缺动作·战果'],['缺整场','缺整场'],['ZERO','可0积分修']].map(([v,l])=>`<button class="pill ${defFilter.cat===v?'active':''}" onclick="defFilter.cat='${v}';render()">${l}</button>`).join('')}
+    </div>
+  </div>
+  <div id="defList">${defectCardsHtml(list)}</div>`;
+}
+function defectCardsHtml(list){
+  if(!list.length) return '<div class="empty">没有匹配的硬伤项</div>';
+  return `<div class="count-line">显示 ${list.length} / ${DATA.defects.length} 项</div>` + list.map(d=>{
+    const on = !!SEL[d.id];
+    const lbl = `${d.vid||d.where.slice(0,12)} ${d.cat}`;
+    const catCls = d.cat==='缺整场'?'bdg-p0':(d.cat==='克隆·畸变·穿帮'?'bdg-p0':'bdg-p1');
+    return `<div class="card ${on?'checked':''}" data-sel-card="${esc(d.id)}">
+      <div class="card-h">
+        <div class="chk ${on?'on':''}" data-sel-chk="${esc(d.id)}" onclick="toggleSel('${esc(d.id)}',${JSON.stringify(lbl)})">${on?'✓':''}</div>
+        <div class="card-htext">${mdInline(d.where)}</div>
+      </div>
+      <div class="badges">
+        <span class="bdg ${catCls}">${esc(d.cat)}</span>
+        <span class="bdg bdg-nt">${esc(d.part)}</span>
+        ${d.isZeroOpt?'<span class="bdg bdg-ok">优先0积分裁帧</span>':''}
+        <span class="bdg bdg-bl">${esc(d.status)}</span>
+      </div>
+      <div class="card-body">
+        <p><strong>实锤：</strong>${mdInline(d.evidence)}</p>
+        <p><strong>修法：</strong>${mdInline(d.fix)}</p>
+      </div>
+      <div class="card-actions">
+        ${d.hasProof?`<button class="act-btn primary" onclick='openProof(${JSON.stringify(d.vid)},${JSON.stringify(d.where)},${JSON.stringify(d.evidence)})'>看原图</button>`:''}
+        <button class="act-btn" onclick='copyText(${JSON.stringify(d.where+"\n实锤："+d.evidence.replace(/[*`]/g,"")+"\n修法："+d.fix.replace(/[*`]/g,""))},"已复制该条硬伤")'>复制</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderDefectList(){
+  const q = defFilter.q.trim().toLowerCase();
+  const list = DATA.defects.filter(d=>{
+    if(defFilter.part!=='ALL' && d.part!==defFilter.part) return false;
+    if(defFilter.cat!=='ALL'){
+      if(defFilter.cat==='ZERO'){ if(!d.isZeroOpt) return false; }
+      else if(d.cat!==defFilter.cat) return false;
+    }
+    if(q && !(d.where+d.evidence+d.fix+d.vid).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $('defList').innerHTML = defectCardsHtml(list);
+}
+
+function renderBridges(){
+  return `
+  <div class="sticky-filter">
+    <div class="search-row">
+      <input class="search-inp" placeholder="搜编号 / 角色 / 剧情关键词…" value="${esc(brFilter.q)}" oninput="brFilter.q=this.value;renderBridgeList()">
+      <div class="submode">
+        <button class="${brSubMode==='bridges'?'active':''}" onclick="brSubMode='bridges';render()">补桥剧本</button>
+        <button class="${brSubMode==='seams'?'active':''}" onclick="brSubMode='seams';render()">接缝表</button>
+      </div>
+    </div>
+    <div class="pills" style="margin-bottom:5px">
+      ${[['ALL','全季'],['V01-V50','V01–50'],['V51-V100','V51–100'],['V101-V150','V101–150'],['V151-V200','V151–200'],['V201-V245','V201–245']].map(([v,l])=>`<button class="pill ${brFilter.bucket===v?'active':''}" onclick="brFilter.bucket='${v}';render()">${l}</button>`).join('')}
+    </div>
+    <div class="pills">
+      ${[['ALL','全级别'],['P0','P0 必补'],['P1','P1 建议'],...(brSubMode==='seams'?[['COVERED','已覆盖'],['PASS','顺滑'],['CARD','需字卡']]:[])].map(([v,l])=>`<button class="pill ${brFilter.lvl===v?'active':''}" onclick="brFilter.lvl='${v}';render()">${l}</button>`).join('')}
+    </div>
+  </div>
+  <div id="brList">${bridgeListHtml()}</div>`;
+}
+function bridgeListHtml(){
+  const q = brFilter.q.trim().toLowerCase();
+  if(brSubMode==='seams'){
+    let cnt=0, out='';
+    DATA.slices.forEach(sl=>{
+      if(brFilter.bucket!=='ALL' && sl.bucket!==brFilter.bucket) return;
+      const rows = sl.seams.filter(s=>{
+        if(brFilter.lvl!=='ALL' && s.level!==brFilter.lvl) return false;
+        if(q && !(s.seam+s.cols.join(' ')).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if(!rows.length) return;
+      cnt += rows.length;
+      out += `<div class="slice-hdr"><b>${esc(sl.slice)}</b><span class="meta">${rows.length} 道接缝</span></div>`;
+      out += rows.map(s=>{
+        const cls = s.level==='P0'?'p0':(s.level==='COVERED'||s.level==='PASS'?'ok':(s.level==='CARD'?'bl':'p1'));
+        const txt = s.level==='COVERED'?'已覆盖':(s.level==='PASS'?'顺滑':(s.level==='CARD'?'需字卡':s.level));
+        return `<div class="seam-row"><div class="seam-code">${esc(s.seam)}<br><span class="bdg bdg-${cls}" style="margin-top:3px">${txt}</span></div><div class="seam-desc">${s.cols.map(c=>mdInline(c)).join('<br>')}</div></div>`;
+      }).join('');
+    });
+    return cnt?`<div class="count-line">显示 ${cnt} 道接缝</div>`+out:'<div class="empty">没有匹配的接缝</div>';
+  }
+  let cnt=0, out='';
+  DATA.slices.forEach(sl=>{
+    if(brFilter.bucket!=='ALL' && sl.bucket!==brFilter.bucket) return;
+    const rows = sl.bridges.filter(b=>{
+      if(brFilter.lvl!=='ALL' && b.level!==brFilter.lvl) return false;
+      if(q && !(b.seam+b.head+b.body).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if(!rows.length) return;
+    cnt += rows.length;
+    out += `<div class="slice-hdr"><b>${esc(sl.slice)}</b><span class="meta">${rows.length} 段补桥</span></div>`;
+    out += rows.map(b=>{
+      const on = !!SEL[b.id];
+      const lbl = `${b.seam}${b.dur?' ('+b.dur+')':''} ${b.level}`;
+      const cls = b.level==='P0'?'p0':'p1';
+      const plainCopy = `${b.seam} [${b.level}${b.dur?' · '+b.dur:''}]\n${b.head.replace(/[*`]/g,'')}\n${b.body.replace(/[*`]/g,'')}`;
+      return `<div class="card ${on?'checked':''}" data-sel-card="${esc(b.id)}">
+        <div class="card-h">
+          <div class="chk ${on?'on':''}" data-sel-chk="${esc(b.id)}" onclick="toggleSel('${esc(b.id)}',${JSON.stringify(lbl)})">${on?'✓':''}</div>
+          <div class="card-htext">${mdInline(b.head)}</div>
+        </div>
+        <div class="badges">
+          <span class="bdg bdg-${cls}">${esc(b.level)}</span>
+          <span class="bdg bdg-nt">${esc(b.seam)}</span>
+          ${b.dur?`<span class="bdg bdg-bl">${esc(b.dur)}</span>`:''}
+        </div>
+        <div class="card-body">${mdBlock(b.body)}</div>
+        ${b.dialogues.length?`<div class="dlg-box"><div class="dlg-lbl">设计短句对话（${b.dialogues.length} 句）</div>${b.dialogues.map(d=>`<div class="dlg-line">${esc(d)}</div>`).join('')}</div>`:''}
+        <div class="card-actions">
+          <button class="act-btn primary" onclick='copyText(${JSON.stringify(plainCopy)},"已复制补桥与对话")'>复制脚本</button>
+        </div>
+      </div>`;
+    }).join('');
+  });
+  return cnt?`<div class="count-line">显示 ${cnt} 段补桥（可勾选后点底部「复制回执」）</div>`+out:'<div class="empty">没有匹配的补桥脚本</div>';
+}
+function renderBridgeList(){ $('brList').innerHTML = bridgeListHtml(); }
+
+function renderCards(){
+  const q = cardFilter.q.trim().toLowerCase();
+  const list = DATA.cards.filter(c=>{
+    if(cardFilter.part!=='ALL' && c.part!==cardFilter.part) return false;
+    if(q && !(c.pos+c.type+c.text).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  return `
+  <div class="sticky-filter">
+    <div class="search-row">
+      <input class="search-inp" placeholder="搜时间卡 / 尾卡 / 角色…" value="${esc(cardFilter.q)}" oninput="cardFilter.q=this.value;renderCardList()">
+    </div>
+    <div class="pills">
+      ${[['ALL','全部'],['V01-V100','V01–V100'],['V101-V245','V101–V245']].map(([v,l])=>`<button class="pill ${cardFilter.part===v?'active':''}" onclick="cardFilter.part='${v}';render()">${l}</button>`).join('')}
+    </div>
+  </div>
+  <div class="note-tip">全部为 <b>0 积分</b> 后期贴纸（可直接用项目根目录 <code>竖排角标贴纸生成器.exe</code> 批量导 PNG）。</div>
+  <div id="cardList">${cardListHtml(list)}</div>`;
+}
+function cardListHtml(list){
+  if(!list.length) return '<div class="empty">没有匹配的角标</div>';
+  return `<div class="count-line">共 ${list.length} 张</div>` + list.map(c=>`
+    <div class="card">
+      <div class="card-h">
+        <div class="card-htext"><code>${esc(c.pos)}</code></div>
+        <span class="bdg bdg-ok">${esc(c.type)}</span>
+      </div>
+      <div class="card-body"><p>${mdInline(c.text)}</p></div>
+      <div class="card-actions"><button class="act-btn" onclick='copyText(${JSON.stringify(c.text.replace(/[*`]/g,""))},"已复制角标文案")'>复制文案</button></div>
+    </div>`).join('');
+}
+function renderCardList(){
+  const q = cardFilter.q.trim().toLowerCase();
+  const list = DATA.cards.filter(c=>{
+    if(cardFilter.part!=='ALL' && c.part!==cardFilter.part) return false;
+    if(q && !(c.pos+c.type+c.text).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $('cardList').innerHTML = cardListHtml(list);
+}
+
+function render(){
+  if(!DATA) return;
+  $('tabDef').textContent = `硬伤(${DATA.meta.totalDefects})`;
+  $('tabBr').textContent = `补桥(${DATA.meta.totalBridges})`;
+  $('tabCard').textContent = `角标(${DATA.meta.cardsCount})`;
+  if(activeTab==='overview') $('main').innerHTML = renderOverview();
+  else if(activeTab==='defects') $('main').innerHTML = renderDefects();
+  else if(activeTab==='bridges') $('main').innerHTML = renderBridges();
+  else $('main').innerHTML = renderCards();
+  updateSelBar();
+}
+
+function boot(){
+  $('gate').style.display = 'none';
+  $('app').style.display = 'block';
+  if(MODE==='ONLINE') $('b9Link').style.display = 'inline-flex';
+  render();
+}
+
+async function unlockWithPassword(pw, save){
+  const kdf = await (await fetch('./data/kdf.json', {cache:'no-cache'})).json();
+  const key = await deriveAesKey(pw, kdf.salt, kdf.iters);
+  const d = await decryptEncJson('./data/szbs_qa.enc', key);
+  AES_KEY = key; DATA = d;
+  if(save){ try{ sessionStorage.setItem('szbs_qa_pw', pw); }catch(e){} }
+  boot();
+}
+
+(async function init(){
+  if(MODE==='OFFLINE'){
+    DATA = INLINE_DATA; THUMBS = INLINE_THUMBS;
+    boot();
+    return;
+  }
+  $('gate').style.display = 'flex';
+  const cached = (()=>{ try{ return sessionStorage.getItem('szbs_qa_pw')||''; }catch(e){ return ''; } })();
+  if(cached){
+    try{ await unlockWithPassword(cached, false); return; }catch(e){}
+  }
+  const go = async ()=>{
+    const pw = $('pwInp').value;
+    if(!pw) return $('pwErr').textContent = '请输入口令';
+    $('pwBtn').textContent = '解密中…'; $('pwBtn').disabled = true; $('pwErr').textContent = '';
+    try{ await unlockWithPassword(pw, true); }
+    catch(e){ $('pwErr').textContent = '口令不正确或文件加载失败'; $('pwBtn').textContent = '解锁进入看板'; $('pwBtn').disabled = false; }
+  };
+  $('pwBtn').onclick = go;
+  $('pwInp').addEventListener('keydown', e=>{ if(e.key==='Enter') go(); });
+})();
+</script>
+</body>
+</html>
