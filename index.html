@@ -627,6 +627,30 @@ svg { display: block; flex-shrink: 0; }
   display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 10px; border-radius: 8px; background: var(--surface-2);
 }
+.hook-bar {
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  background: var(--accent-soft); border: 1px solid var(--accent);
+  display: flex; flex-direction: column; gap: 8px; font-family: var(--font-sans);
+}
+.hook-bar-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-size: 12.5px; font-weight: 700; color: var(--accent);
+}
+.hook-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hook-pill {
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.hook-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.hook-util-btn {
+  border: 1px dashed var(--accent); background: var(--surface); color: var(--accent);
+  border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.hook-guide-box {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; max-height: 44dvh; overflow-y: auto;
+  font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: var(--ink);
+}
 .note-quote-box {
   background: var(--dlg-bg); border-left: 3px solid var(--dlg-rule);
   border-radius: 0 10px 10px 0; padding: 8px 11px;
@@ -1122,8 +1146,8 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     if (!raw || raw === 'all') return null;
     const m = raw.match(/^(\d+)(?:-(\d+))?$/);
     if (!m) return null;
-    const a = Math.max(1, Math.min(8, parseInt(m[1], 10)));
-    const b = m[2] ? Math.max(a, Math.min(8, parseInt(m[2], 10))) : a;
+    const a = Math.max(1, Math.min(12, parseInt(m[1], 10)));
+    const b = m[2] ? Math.max(a, Math.min(12, parseInt(m[2], 10))) : a;
     return [a, b];
   }
 
@@ -1133,6 +1157,9 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     manifest: null,
     chunkCache: {},   // key: "B1_b1" -> decrypted object
     galleryCache: {}, // key: "B1_chars" -> decrypted {bookId, cat, items}
+    hooksCache: {},   // key: "B10" -> decrypted {bookId, defaultKey, guide, variants}
+    hookChoice: {},   // key: "B10" -> "A" | "B" | "C"
+    showHookGuide: false,
     bookId: 'B1',
     batchFilter: 0, // 0 = all visible, 1..N = single batch
     assignRange: parseBatchRange(urlBatRaw), // [start, end] or null
@@ -1169,6 +1196,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       if (!state.reviewer && saved.reviewer) state.reviewer = saved.reviewer;
       if (saved.doneMap) state.doneMap = saved.doneMap;
       if (saved.galOkMap) state.galOkMap = saved.galOkMap;
+      if (saved.hookChoice && typeof saved.hookChoice === 'object') state.hookChoice = saved.hookChoice;
       if (Array.isArray(saved.notes)) state.notes = saved.notes;
       if (!state.assignBook && saved.lastBook) state.bookId = saved.lastBook;
       if (!urlEp && !state.assignRange && saved.lastEp) state.ep = saved.lastEp;
@@ -1191,6 +1219,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         reviewer: state.reviewer,
         doneMap: state.doneMap,
         galOkMap: state.galOkMap,
+        hookChoice: state.hookChoice,
         notes: state.notes,
         lastBook: state.bookId,
         lastEp: state.ep,
@@ -1457,7 +1486,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     `).join('');
 
     // Batches
-    const bHtml = [`<button type="button" class="batch-pill ${state.batchFilter === 0 ? 'active' : ''}" data-bat="0">${state.assignRange ? '分工范围' : '全部8批'}</button>`];
+    const bHtml = [`<button type="button" class="batch-pill ${state.batchFilter === 0 ? 'active' : ''}" data-bat="0">${state.assignRange ? '分工范围' : `全部${book.batches.length}批`}</button>`];
     for (const bt of book.batches) {
       if (state.assignRange && (!state.assignBook || state.assignBook === book.id)) {
         if (bt.batch < state.assignRange[0] || bt.batch > state.assignRange[1]) continue;
@@ -1547,9 +1576,28 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
 
     try {
       const chunk = await ensureBatchLoaded(book.id, epMeta.batch);
-      const epFull = chunk.episodes.find(e => e.ep === epMeta.ep);
-      const clipRaws = epMeta.clips.map(vn => ({ vn, raw: chunk.clips[String(vn)] || '' }));
-      renderEpisodeContent(book, epFull, clipRaws);
+      let epFull = chunk.episodes.find(e => e.ep === epMeta.ep);
+      let clipRaws = epMeta.clips.map(vn => ({ vn, raw: chunk.clips[String(vn)] || '' }));
+      let hookPack = null;
+      if (epMeta.ep === 1 && book.hooksFile) {
+        if (!state.hooksCache[book.id]) {
+          state.hooksCache[book.id] = await decryptEncUrl(`./data/${book.hooksFile}`, state.cryptoKey);
+        }
+        hookPack = state.hooksCache[book.id];
+        const activeKey = state.hookChoice[book.id] || hookPack.defaultKey || 'A';
+        const vObj = (hookPack.variants || {})[activeKey];
+        if (vObj && vObj.script) {
+          epFull = Object.assign({}, epFull, {
+            title: `${vObj.label}（${activeKey === hookPack.defaultKey ? '默认主用' : '当前预览'}）`,
+            script: vObj.script,
+          });
+          clipRaws = [
+            { vn: 1, raw: vObj.v1 || clipRaws[0]?.raw || '' },
+            { vn: 2, raw: vObj.v2 || clipRaws[1]?.raw || '' },
+          ];
+        }
+      }
+      renderEpisodeContent(book, epFull, clipRaws, hookPack);
       $('paneLeft').scrollTop = 0;
       $('paneRight').scrollTop = 0;
     } catch (e) {
@@ -2107,11 +2155,34 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     }
   }
 
-  function renderEpisodeContent(book, epFull, clipRaws) {
+  function renderEpisodeContent(book, epFull, clipRaws, hookPack) {
     const assets = book.assets || {};
     const scenes = parseScriptScenes(epFull.script, epFull.clips);
     const isDesktop = window.innerWidth >= 920;
     const isWideTri = window.innerWidth >= 1260 && state.mode === 'both';
+
+    let hookBarHtml = '';
+    if (epFull.ep === 1 && hookPack && hookPack.variants) {
+      const activeKey = state.hookChoice[book.id] || hookPack.defaultKey || 'A';
+      const pills = ['A', 'B', 'C'].filter(k => hookPack.variants[k]).map(k => {
+        const lb = hookPack.variants[k].label || `方案${k}`;
+        const isDef = k === hookPack.defaultKey;
+        return `<button type="button" class="hook-pill ${k === activeKey ? 'active' : ''}" data-hook-key="${k}">${esc(lb)}${isDef ? ' ★推荐' : ''}</button>`;
+      }).join('');
+      hookBarHtml = `
+        <div class="hook-bar">
+          <div class="hook-bar-head">
+            <span>🎯 EP01 三钩子现场切换（30s–60s 动态调长）</span>
+            <span style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="hook-util-btn" data-hook-guide-toggle="1">${state.showHookGuide ? '收起对比指南 ▲' : '📊 对比与30s-60s调长指南'}</button>
+              <button type="button" class="hook-util-btn" data-hook-copy="1">📋 复制我选的钩子指令</button>
+            </span>
+          </div>
+          <div class="hook-pills">${pills}</div>
+          ${state.showHookGuide ? `<div class="hook-guide-box">${esc(hookPack.guide || '')}</div>` : ''}
+        </div>
+      `;
+    }
 
     const bannerHtml = `
       <div class="ep-banner">
@@ -2128,6 +2199,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
           ${epFull.clips.map(vn => `<button type="button" class="clip-jump" data-jump-v="${vn}">跳至 V${String(vn).padStart(3, '0')}</button>`).join('')}
         </div>
         <div class="ep-tip-bar">💡 点击任意台词可直接登记意见并高亮标注 · 点 @资产 看实拍图</div>
+        ${hookBarHtml}
       </div>
       ${isWideTri ? '' : '<div id="epAssetsStripWrap"></div>'}
     `;
@@ -2462,6 +2534,28 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
 
   // Delegated clicks inside panes (asset preview, gallery controls, toggle header, jump clip, add/delete note)
   $('panes').addEventListener('click', (e) => {
+    const hkb = e.target.closest('[data-hook-key]');
+    if (hkb) {
+      const book = curBook();
+      state.hookChoice[book.id] = hkb.dataset.hookKey;
+      savePrefs();
+      loadAndRenderCurrentEpisode();
+      toast(`已切换至 方案${hkb.dataset.hookKey}（剧本与分镜同步预览）`);
+      return;
+    }
+    const hgt = e.target.closest('[data-hook-guide-toggle]');
+    if (hgt) {
+      state.showHookGuide = !state.showHookGuide;
+      loadAndRenderCurrentEpisode();
+      return;
+    }
+    const hcp = e.target.closest('[data-hook-copy]');
+    if (hcp) {
+      const hBooks = (state.manifest?.books || []).filter(b => b.hooksFile);
+      const summary = hBooks.map(b => `书${b.num}${b.short}=方案${state.hookChoice[b.id] || b.defaultHook || 'A'}`).join('，');
+      copyText(`按以下方案锁定EP01主用钩子：${summary}`, '已复制五书钩子切换指令，发回即可落盘切换');
+      return;
+    }
     const gc = e.target.closest('[data-gcat]');
     if (gc) { state.galCat = gc.dataset.gcat; state.galSearch = ''; loadAndRenderGallery(curBook()); return; }
     const gf = e.target.closest('[data-gf]');
