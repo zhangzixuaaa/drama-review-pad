@@ -1509,12 +1509,13 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       if (n.bookId === book.id) noteCounts[n.ep] = (noteCounts[n.ep] || 0) + 1;
     }
 
+    const uPre = book.unitPrefix || 'EP';
     $('epList').innerHTML = filtered.map(e => {
       const done = !!state.doneMap[`${book.id}_${e.ep}`];
       const nc = noteCounts[e.ep] || 0;
       return `
         <button type="button" class="ep-item ${e.ep === state.ep ? 'active' : ''}" data-ep="${e.ep}">
-          <span class="ep-num">EP${String(e.ep).padStart(2, '0')}</span>
+          <span class="ep-num">${uPre}${String(e.ep).padStart(2, '0')}</span>
           <span class="ep-t">${esc(e.title)}</span>
           <span class="ep-meta-tags">
             ${nc ? `<span class="ep-note-cnt">${nc}条</span>` : ''}
@@ -1563,7 +1564,8 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     state.ep = epMeta.ep;
     savePrefs();
 
-    $('topBookLabel').textContent = `${book.platformLabel ? book.platformLabel + '·' : ''}书${book.num} · EP${String(epMeta.ep).padStart(2, '0')}`;
+    const uPreTop = book.unitPrefix || 'EP';
+    $('topBookLabel').textContent = `${book.platformLabel ? book.platformLabel + '·' : ''}书${book.num} · ${uPreTop}${String(epMeta.ep).padStart(2, '0')}`;
     updateNavButtons();
     renderEpisodeList();
 
@@ -1686,7 +1688,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
       <div class="ep-banner" style="margin-bottom:12px">
         <div class="ep-kicker">
           ${book.platformLabel ? `<span class="plat-tag-inline ${platTone(book)}">${esc(book.platformLabel)}</span>` : ''}
-          <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>全8书 540 张高清实拍资产已入库（点击图片全屏放大，点左上角菜单可切换书1–书8）</span>
+          <span>书${book.num}《${esc(book.short)}》</span><span>·</span><span>全 ${state.manifest.books.length} 书高清实拍资产已入库（点击图片全屏放大，点左上角菜单切换书目）</span>
         </div>
         <h1 class="ep-h1">${esc(book.title)} · ${CAT_LABELS[cat]}总览（共 ${items.length} 张 · 已通过 ${okCnt} · 需修改 ${rwCnt}）</h1>
       </div>
@@ -1791,10 +1793,10 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     const lines = (scriptText || '').split('\n');
     const starts = [];
     for (let i = 0; i < lines.length; i++) {
-      if (/^(\[S\d+|\[V\d+|【第\s*\d+\s*场|###\s*\[?[SV]\d+)/.test(lines[i].trim())) starts.push(i);
+      if (/^(\[S\d+|\[V\d+|【第\s*\d+\s*场|###\s*\[?[SV]\d+|▲\s*场景[：:])/.test(lines[i].trim())) starts.push(i);
     }
     if (!starts.length) {
-      return [{ idx: 0, header: `EP正文`, clip: epClips[0], body: scriptText }];
+      return [{ idx: 0, header: `正文`, clip: epClips[0], body: scriptText }];
     }
     return starts.map((s0, idx) => {
       const s1 = idx + 1 < starts.length ? starts[idx + 1] : lines.length;
@@ -1890,10 +1892,17 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         else if (s.startsWith('人物台词与音效')) aud = s.replace(/^人物台词与音效[：:]/, '').trim();
       }
       const dlgMatches = [];
-      const reSay = /现场(画外)?\s*(@\d+[^\s说喊问低：:]+)\s*(说|喊|问)[：:]\s*“([^”]+)”/g;
+      const reSay = /(现场(?:画外)?|画外音|内心)\s*(@\d+[^\s说喊问低：:]+)\s*(说|喊|问)[：:]\s*“([^”]+)”/g;
       let dm;
       while ((dm = reSay.exec(aud)) !== null) {
-        dlgMatches.push({ vo: !!dm[1], spk: dm[2], verb: dm[3], text: dm[4] });
+        const modeTag = dm[1];
+        dlgMatches.push({
+          vo: modeTag.includes('画外'),
+          os: modeTag === '内心',
+          spk: dm[2],
+          verb: dm[3],
+          text: dm[4],
+        });
       }
       return { no: idx + 1, hdr, comp, light, vis, aud, dlgs: dlgMatches };
     });
@@ -1912,7 +1921,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         const dlgKey = `sb:${clipObj.vn}:${sh.no}:${dIdx + 1}`;
         const dlgDomId = `dlg-sb-${clipObj.vn}-${sh.no}-${dIdx + 1}`;
         const dlgNotes = getDlgNotes(book.id, ep.ep, dlgKey);
-        const spkLabel = (d.vo ? '[画外] ' : '') + d.spk;
+        const spkLabel = (d.os ? '[内心] ' : (d.vo ? '[画外] ' : '')) + d.spk;
         const dlgAnchor = {
           bookId: book.id, bookShort: book.short, ep: ep.ep, clip: clipObj.vn, shot: sh.no,
           dlgKey, dlgDomId, dlgSpk: spkLabel, dlgQuote: d.text,
@@ -1921,7 +1930,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         return `
         <div class="dlg-box clickable ${dlgNotes.length ? 'has-note' : ''}" id="${dlgDomId}" data-note='${esc(JSON.stringify(dlgAnchor))}' title="点击这句台词即可登记意见与标注">
           <div class="dlg-head-row">
-            <div class="dlg-spk">${d.vo ? '[画外] ' : ''}${highlightAssets(d.spk, assets)}</div>
+            <div class="dlg-spk">${d.os ? '[内心] ' : (d.vo ? '[画外] ' : '')}${highlightAssets(d.spk, assets)}</div>
             <span class="dlg-note-hint ${dlgNotes.length ? 'has' : ''}">${dlgNotes.length ? '✎ ' + dlgNotes.length + '条批注' : '✎ 批注'}</span>
           </div>
           <div class="dlg-txt">“${esc(d.text)}”</div>
@@ -2192,7 +2201,7 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
           <span>·</span>
           <span>第${epFull.batch}批</span>
           <span>·</span>
-          <span>EP${String(epFull.ep).padStart(2, '0')}</span>
+          <span>${book.unitPrefix || 'EP'}${String(epFull.ep).padStart(2, '0')}</span>
         </div>
         <h1 class="ep-h1">${esc(epFull.title)}</h1>
         <div class="ep-clips-row">
@@ -2226,21 +2235,33 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         leftPane.classList.remove('hidden');
         rightPane.classList.remove('hidden');
         assetsPane.classList.toggle('hidden', !isWideTri);
+        const totalSecs = clipRaws.reduce((sum, c) => {
+          const m = (c.raw || '').match(/总时长\s*(\d+)\s*秒/);
+          return sum + (m ? parseInt(m[1], 10) : 30);
+        }, 0);
         leftIn.innerHTML = bannerHtml + scenes.map(s => renderScriptSceneCard(book, epFull, s, assets)).join('');
-        rightIn.innerHTML = `<div class="ep-banner"><div class="ep-kicker">对应分镜（共 ${clipRaws.length} 条 · ${clipRaws.length * 30}秒）</div><h1 class="ep-h1">V${String(epFull.clips[0]).padStart(3, '0')} – V${String(epFull.clips[epFull.clips.length - 1]).padStart(3, '0')}</h1></div>`
+        rightIn.innerHTML = `<div class="ep-banner"><div class="ep-kicker">对应分镜（共 ${clipRaws.length} 条 · ${totalSecs}秒）</div><h1 class="ep-h1">V${String(epFull.clips[0]).padStart(3, '0')} – V${String(epFull.clips[epFull.clips.length - 1]).padStart(3, '0')}</h1></div>`
           + clipRaws.map(c => renderStoryboardClipCard(book, epFull, c, assets)).join('');
       } else {
         rightPane.classList.add('hidden');
         assetsPane.classList.add('hidden');
         leftPane.classList.remove('hidden');
-        const paired = clipRaws.map((c, i) => {
-          const sc = scenes[i];
-          return `
-            <div class="cmp-label">第 ${i + 1} 场对照 · V${String(c.vn).padStart(3, '0')}</div>
-            ${sc ? renderScriptSceneCard(book, epFull, sc, assets) : ''}
-            ${renderStoryboardClipCard(book, epFull, c, assets)}
-          `;
-        }).join('');
+        let paired;
+        if (scenes.length === clipRaws.length) {
+          paired = clipRaws.map((c, i) => {
+            const sc = scenes[i];
+            return `
+              <div class="cmp-label">第 ${i + 1} 场对照 · V${String(c.vn).padStart(3, '0')}</div>
+              ${sc ? renderScriptSceneCard(book, epFull, sc, assets) : ''}
+              ${renderStoryboardClipCard(book, epFull, c, assets)}
+            `;
+          }).join('');
+        } else {
+          paired = `<div class="cmp-label">本节剧本（共 ${scenes.length} 场）</div>`
+            + scenes.map(sc => renderScriptSceneCard(book, epFull, sc, assets)).join('')
+            + `<div class="cmp-label">对应分镜（共 ${clipRaws.length} 条）</div>`
+            + clipRaws.map(c => renderStoryboardClipCard(book, epFull, c, assets)).join('');
+        }
         leftIn.innerHTML = bannerHtml + paired;
       }
     }
