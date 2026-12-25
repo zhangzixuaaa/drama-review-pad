@@ -1587,11 +1587,12 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
         }
         hookPack = state.hooksCache[book.id];
         const activeKey = state.hookChoice[book.id] || hookPack.defaultKey || 'A';
-        const vObj = (hookPack.variants || {})[activeKey];
+        const vObj = activeKey === 'ORIG' ? null : (hookPack.variants || {})[activeKey];
         if (vObj && vObj.script) {
           epFull = Object.assign({}, epFull, {
             title: `${vObj.label}（${activeKey === hookPack.defaultKey ? '默认主用' : '当前预览'}）`,
             script: vObj.script,
+            clips: [1, 2],
           });
           clipRaws = [
             { vn: 1, raw: vObj.v1 || clipRaws[0]?.raw || '' },
@@ -2173,7 +2174,12 @@ body.dlg-only .sc-action, body.dlg-only .sc-sfx, body.dlg-only .shot-vis, body.d
     let hookBarHtml = '';
     if (epFull.ep === 1 && hookPack && hookPack.variants) {
       const activeKey = state.hookChoice[book.id] || hookPack.defaultKey || 'A';
-      const pills = ['A', 'B', 'C'].filter(k => hookPack.variants[k]).map(k => {
+      const keys = ['A', 'B', 'C'].filter(k => hookPack.variants[k]);
+      if (hookPack.hasOrigOption) keys.push('ORIG');
+      const pills = keys.map(k => {
+        if (k === 'ORIG') {
+          return `<button type="button" class="hook-pill ${k === activeKey ? 'active' : ''}" data-hook-key="ORIG">📖 正片Ch01 · 原版精扣</button>`;
+        }
         const lb = hookPack.variants[k].label || `方案${k}`;
         const isDef = k === hookPack.defaultKey;
         return `<button type="button" class="hook-pill ${k === activeKey ? 'active' : ''}" data-hook-key="${k}">${esc(lb)}${isDef ? ' ★推荐' : ''}</button>`;
